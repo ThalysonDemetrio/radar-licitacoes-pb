@@ -1,0 +1,19 @@
+services:
+  radar:
+    build: .
+    image: radar-licitacoes-pb:latest
+    container_name: radar-licitacoes-pb
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/radar.db
+      TZ: America/Recife
+    volumes:
+      # Persiste o SQLite no host, na pasta ./data
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

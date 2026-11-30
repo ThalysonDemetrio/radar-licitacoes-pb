@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Licitações PB — TI</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-surface: #0f172a;
+      --bg-card: #131c31;
+      --bg-card-hover: #18233d;
+      --bg-input: #0b1222;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.32);
+      --cyan: #06b6d4;
+      --cyan-bright: #22d3ee;
+      --cyan-bg: rgba(6, 182, 212, 0.12);
+      --cyan-border: rgba(6, 182, 212, 0.32);
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.32);
+      --rose: #f43f5e;
+      --rose-bright: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.3);
+      --shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(6, 182, 212, 0.12), transparent),
+        radial-gradient(ellipse 70% 45% at 85% -10%, rgba(16, 185, 129, 0.1), transparent);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 20px 56px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .badge-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .badge-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .badge-rose {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-bright);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .dot-pulse {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #03130e;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.85);
+      border-color: var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Progress Banner */
+    .scan-banner {
+      display: none;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--cyan-border);
+      box-shadow: var(--shadow-card);
+    }
+
+    .scan-banner.active {
+      display: block;
+    }
+
+    .scan-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .scan-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--cyan-bright);
+    }
+
+    .scan-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+    }
+
+    .scan-metric {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 18, 34, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .scan-metric-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .scan-metric-value {
+      margin-top: 2px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .progress-bar-track {
+      margin-top: 12px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar-indeterminate {
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      animation: indeterminate 1.5s ease-in-out infinite;
+    }
+
+    @keyframes indeterminate {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+
+    /* Toast / Alert */
+    .toast-area {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 380px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast-success { border-color: var(--emerald-border); }
+    .toast-info { border-color: var(--cyan-border); }
+    .toast-error { border-color: var(--rose-border); }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1180px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--cyan-bright);
+      flex-shrink: 0;
+    }
+
+    .kpi-icon.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+    }
+
+    .kpi-value {
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+      padding-bottom: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--cyan-bright);
+      border-bottom-color: var(--cyan-bright);
+    }
+
+    .tab-count {
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--cyan-bg);
+      color: var(--cyan-bright);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) auto minmax(190px, auto);
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-wrap .input-field {
+      padding-left: 38px;
+      padding-right: 34px;
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: var(--cyan);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+
+    .clear-search.visible {
+      display: grid;
+    }
+
+    .clear-search:hover {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-primary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background: var(--cyan-bg);
+      color: var(--cyan-bright);
+      box-shadow: inset 0 0 0 1px var(--cyan-border);
+    }
+
+    .results-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* Opportunity Cards */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .opp-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .opp-card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .opp-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .opp-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .opp-pncp {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: rgba(11, 18, 34, 0.7);
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .opp-org {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 4px;
+    }
+
+    .opp-location {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .opp-location-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .opp-object {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(11, 18, 34, 0.55);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.91rem;
+      color: #e2e8f0;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .opp-details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .opp-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .opp-detail-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .opp-detail-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .opp-detail-value.money {
+      color: var(--emerald-bright);
+    }
+
+    .opp-detail-value.urgent {
+      color: var(--amber-bright);
+    }
+
+    .opp-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.24);
+      color: var(--cyan-bright);
+    }
+
+    .tag-include {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+      cursor: pointer;
+    }
+
+    .tag-include:hover {
+      background: rgba(16, 185, 129, 0.22);
+    }
+
+    .tag-exclude {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-bright);
+    }
+
+    .opp-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Empty / Error State */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--cyan-bright);
+      border: 1px solid var(--cyan-border);
+    }
+
+    .empty-title {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .empty-desc {
+      margin: 0 auto 18px;
+      max-width: 500px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    /* History Table */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 13px 16px;
+      background: rgba(11, 18, 34, 0.85);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 41, 59, 0.4);
+    }
+
+    /* Keywords Panel */
+    .keywords-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .kw-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kw-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kw-card-sub {
+      margin: 0 0 14px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 12px 44px;
+      }
+
+      .header {
+        padding: 16px;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .header-actions .btn {
+        flex: 1;
+      }
+
+      .opp-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>
+            <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/>
+            <path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Radar Licitações PB — TI</h1>
+          <div class="header-meta" id="headerMeta">
+            <span class="badge" id="telegramBadge">
+              <span class="dot"></span>
+              Carregando status...
+            </span>
+            <span class="badge badge-cyan" id="ufBadge">UF: --</span>
+            <span class="badge" id="cronBadge">Agendamentos: --</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" id="refreshBtn" title="Atualizar dados do painel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+          Atualizar
+        </button>
+        <button type="button" class="btn btn-primary" id="scanBtn">
+          <svg id="scanBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          <span id="scanBtnLabel">Executar Varredura Agora</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Real-time Scan Progress Banner -->
+    <section class="scan-banner" id="scanBanner" aria-live="polite">
+      <div class="scan-banner-top">
+        <div class="scan-banner-title">
+          <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+          </svg>
+          <span>Varredura no PNCP em andamento...</span>
+        </div>
+        <span class="badge badge-cyan" id="scanStartedAt">Iniciada agora</span>
+      </div>
+
+      <div class="scan-metrics">
+        <div class="scan-metric">
+          <div class="scan-metric-label">Modalidade Atual</div>
+          <div class="scan-metric-value" id="progModalidade">--</div>
+        </div>
+        <div class="scan-metric">
+          <div class="scan-metric-label">Página Atual</div>
+          <div class="scan-metric-value" id="progPagina">0</div>
+        </div>
+        <div class="scan-metric">
+          <div class="scan-metric-label">Analisadas</div>
+          <div class="scan-metric-value" id="progAnalisadas">0</div>
+        </div>
+        <div class="scan-metric">
+          <div class="scan-metric-label">Candidatas TI</div>
+          <div class="scan-metric-value" id="progCandidatas">0</div>
+        </div>
+        <div class="scan-metric">
+          <div class="scan-metric-label">Novas Salvas</div>
+          <div class="scan-metric-value" id="progNovas">0</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-track" aria-hidden="true">
+        <div class="progress-bar-indeterminate"></div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Indicadores principais">
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Total de Oportunidades de TI</span>
+          <span class="kpi-icon emerald" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiTotal">--</div>
+        <div class="kpi-sub">Licitações filtradas no banco</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Pregões Eletrônicos (Mod. 6)</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10"/>
+              <path d="m16 16 6-6"/>
+              <path d="m8 8 6-6"/>
+              <path d="m9 7 8 8"/>
+              <path d="m21 11-8-8"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiPregao">--</div>
+        <div class="kpi-sub">Modalidade 6 — PNCP</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Dispensas Eletrônicas (Mod. 8)</span>
+          <span class="kpi-icon emerald" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiDispensa">--</div>
+        <div class="kpi-sub">Modalidade 8 — PNCP</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Valor Total Estimado Acumulado</span>
+          <span class="kpi-icon emerald" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiValor">--</div>
+        <div class="kpi-sub">Soma dos valores informados</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-head">
+          <span>Última Varredura</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="kpiUltimaData">--</div>
+        <div class="kpi-sub" id="kpiUltimaDuracao">Aguardando histórico</div>
+      </article>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs-bar">
+      <div class="tabs" role="tablist" aria-label="Seções do painel">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="oportunidades">
+          Oportunidades
+          <span class="tab-count" id="tabCountOportunidades">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="historico">
+          Histórico de Varreduras
+          <span class="tab-count" id="tabCountHistorico">0</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="keywords">
+          Palavras-chave Monitoradas
+          <span class="tab-count" id="tabCountKeywords">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Oportunidades -->
+    <section class="tab-panel active" id="panel-oportunidades" role="tabpanel">
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="searchInput"
+            class="input-field"
+            placeholder="Buscar por órgão, município, objeto ou palavra-chave..."
+            aria-label="Buscar oportunidades"
+          />
+          <button type="button" class="clear-search" id="clearSearchBtn" title="Limpar busca" aria-label="Limpar busca">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Filtrar por modalidade">
+          <button type="button" class="seg-btn active" data-modalidade="" aria-pressed="true">Todas</button>
+          <button type="button" class="seg-btn" data-modalidade="6" aria-pressed="false">Pregão Eletrônico</button>
+          <button type="button" class="seg-btn" data-modalidade="8" aria-pressed="false">Dispensa Eletrônica</button>
+        </div>
+
+        <select id="sortSelect" class="select-field" aria-label="Ordenar oportunidades">
+          <option value="recentes">Ordenar: Mais recentes</option>
+          <option value="maior_valor">Ordenar: Maior valor</option>
+          <option value="menor_valor">Ordenar: Menor valor</option>
+          <option value="encerramento">Ordenar: Encerramento mais próximo</option>
+        </select>
+      </div>
+
+      <div class="results-toolbar">
+        <span id="resultsCountText">Carregando oportunidades...</span>
+      </div>
+
+      <div id="opportunitiesContainer" class="cards-list"></div>
+    </section>
+
+    <!-- Tab 2: Histórico de Varreduras -->
+    <section class="tab-panel" id="panel-historico" role="tabpanel">
+      <div id="historyContainer"></div>
+    </section>
+
+    <!-- Tab 3: Palavras-chave Monitoradas -->
+    <section class="tab-panel" id="panel-keywords" role="tabpanel">
+      <div id="keywordsContainer"></div>
+    </section>
+  </div>
+
+  <div class="toast-area" id="toastArea" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const state = {
+        status: null,
+        items: [],
+        total: 0,
+        history: [],
+        query: '',
+        modalidade: '',
+        sort: 'recentes',
+        activeTab: 'oportunidades',
+        wasScanning: false,
+        pollTimer: null,
+        debounceTimer: null,
+        loadingItems: true,
+        itemsError: null
+      };
+
+      const el = {
+        telegramBadge: document.getElementById('telegramBadge'),
+        ufBadge: document.getElementById('ufBadge'),
+        cronBadge: document.getElementById('cronBadge'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        scanBtn: document.getElementById('scanBtn'),
+        scanBtnIcon: document.getElementById('scanBtnIcon'),
+        scanBtnLabel: document.getElementById('scanBtnLabel'),
+        scanBanner: document.getElementById('scanBanner'),
+        scanStartedAt: document.getElementById('scanStartedAt'),
+        progModalidade: document.getElementById('progModalidade'),
+        progPagina: document.getElementById('progPagina'),
+        progAnalisadas: document.getElementById('progAnalisadas'),
+        progCandidatas: document.getElementById('progCandidatas'),
+        progNovas: document.getElementById('progNovas'),
+        kpiTotal: document.getElementById('kpiTotal'),
+        kpiPregao: document.getElementById('kpiPregao'),
+        kpiDispensa: document.getElementById('kpiDispensa'),
+        kpiValor: document.getElementById('kpiValor'),
+        kpiUltimaData: document.getElementById('kpiUltimaData'),
+        kpiUltimaDuracao: document.getElementById('kpiUltimaDuracao'),
+        tabCountOportunidades: document.getElementById('tabCountOportunidades'),
+        tabCountHistorico: document.getElementById('tabCountHistorico'),
+        tabCountKeywords: document.getElementById('tabCountKeywords'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        sortSelect: document.getElementById('sortSelect'),
+        resultsCountText: document.getElementById('resultsCountText'),
+        opportunitiesContainer: document.getElementById('opportunitiesContainer'),
+        historyContainer: document.getElementById('historyContainer'),
+        keywordsContainer: document.getElementById('keywordsContainer'),
+        toastArea: document.getElementById('toastArea')
+      };
+
+      function escapeHtml(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function sanitizeHttpUrl(url) {
+        if (!url || typeof url !== 'string') return null;
+        const trimmed = url.trim();
+        if (!/^https?:\/\//i.test(trimmed)) return null;
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            return parsed.href;
+          }
+        } catch (_) {
+          return null;
+        }
+        return null;
+      }
+
+      const brlFormatter = new Intl.NumberFormat('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+
+      const intFormatter = new Intl.NumberFormat('pt-BR');
+
+      function formatCurrency(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) {
+          return 'Sigiloso/Não informado';
+        }
+        return brlFormatter.format(Number(val));
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return 'Não informado';
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return String(iso);
+        return date.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function formatShortDate(iso) {
+        if (!iso) return '--';
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return String(iso);
+        return date.toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function formatDuration(ms) {
+        if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return '--';
+        const n = Number(ms);
+        if (n < 1000) return `${Math.round(n)} ms`;
+        const sec = n / 1000;
+        if (sec < 60) return `${sec.toFixed(1).replace('.', ',')} s`;
+        const min = Math.floor(sec / 60);
+        const remSec = Math.round(sec % 60);
+        return `${min}m ${remSec}s`;
+      }
+
+      function formatModalidade(mod, nome) {
+        if (Number(mod) === 6) return 'Pregão Eletrônico';
+        if (Number(mod) === 8) return 'Dispensa Eletrônica';
+        if (nome) return nome;
+        if (mod !== null && mod !== undefined) return `Modalidade ${mod}`;
+        return 'Outra Modalidade';
+      }
+
+      function formatModalidadesList(list) {
+        if (!Array.isArray(list) || list.length === 0) return '--';
+        return list.map(m => (Number(m) === 6 ? 'Mod. 6' : Number(m) === 8 ? 'Mod. 8' : `Mod. ${m}`)).join(', ');
+      }
+
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type || 'info'}`;
+        toast.textContent = message;
+        el.toastArea.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 4500);
+      }
+
+      async function fetchJson(url, options) {
+        const resp = await fetch(url, options);
+        if (!resp.ok) {
+          let errMsg = `Erro HTTP ${resp.status}`;
+          try {
+            const body = await resp.json();
+            if (body && body.message) errMsg = body.message;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        return resp.json();
+      }
+
+      function renderStatus() {
+        const s = state.status;
+        if (!s) return;
+
+        // Telegram badge
+        if (s.telegramConfigured) {
+          el.telegramBadge.className = 'badge badge-emerald';
+          el.telegramBadge.innerHTML = '<span class="dot"></span> Telegram Ativo';
+        } else {
+          el.telegramBadge.className = 'badge badge-amber';
+          el.telegramBadge.innerHTML = '<span class="dot"></span> Modo Painel Web (Telegram Desativado)';
+        }
+
+        // UF & Cron
+        el.ufBadge.textContent = `UF: ${s.uf || 'PB'}`;
+        const crons = Array.isArray(s.cronSchedules) && s.cronSchedules.length > 0
+          ? s.cronSchedules.join(' | ')
+          : 'Sem agendamento';
+        el.cronBadge.textContent = `Cron: ${crons}`;
+
+        // KPIs
+        const stats = s.summaryStats || {};
+        el.kpiTotal.textContent = intFormatter.format(stats.totalOportunidades ?? 0);
+        el.kpiPregao.textContent = intFormatter.format(stats.totalPregao ?? 0);
+        el.kpiDispensa.textContent = intFormatter.format(stats.totalDispensa ?? 0);
+        el.kpiValor.textContent = brlFormatter.format(Number(stats.valorTotalAcumulado ?? 0));
+
+        if (stats.ultimaVarredura) {
+          const last = stats.ultimaVarredura;
+          el.kpiUltimaData.textContent = formatShortDate(last.concluidaEm || last.iniciadaEm);
+          el.kpiUltimaDuracao.textContent =
+            `Duração: ${formatDuration(last.duracaoMs)} • +${intFormatter.format(last.novas ?? 0)} novas`;
+        } else {
+          el.kpiUltimaData.textContent = 'Nenhuma';
+          el.kpiUltimaDuracao.textContent = 'Nenhuma varredura concluída';
+        }
+
+        // Scan state & progress
+        const isScanning = Boolean(s.isScanning);
+        el.scanBtn.disabled = isScanning;
+        if (isScanning) {
+          el.scanBtnLabel.textContent = 'Varredura em Andamento...';
+          el.scanBtnIcon.classList.add('spin');
+          el.scanBanner.classList.add('active');
+
+          const p = s.progress || {};
+          el.progModalidade.textContent =
+            p.modalidadeAtual !== null && p.modalidadeAtual !== undefined
+              ? `${p.modalidadeAtual} — ${formatModalidade(p.modalidadeAtual)}`
+              : 'Inicializando...';
+          el.progPagina.textContent = intFormatter.format(p.paginaAtual ?? 0);
+          el.progAnalisadas.textContent = intFormatter.format(p.analisadas ?? 0);
+          el.progCandidatas.textContent = intFormatter.format(p.candidatas ?? 0);
+          el.progNovas.textContent = intFormatter.format(p.novas ?? 0);
+          el.scanStartedAt.textContent = p.iniciadaEm
+            ? `Iniciada: ${formatShortDate(p.iniciadaEm)}`
+            : 'Em execução';
+        } else {
+          el.scanBtnLabel.textContent = 'Executar Varredura Agora';
+          el.scanBtnIcon.classList.remove('spin');
+          el.scanBanner.classList.remove('active');
+        }
+
+        // Keywords tab
+        renderKeywords();
+      }
+
+      function sortItems(items) {
+        const arr = [...items];
+        const mode = state.sort;
+
+        if (mode === 'maior_valor') {
+          arr.sort((a, b) => {
+            const va = a.valorEstimado === null || a.valorEstimado === undefined ? -Infinity : Number(a.valorEstimado);
+            const vb = b.valorEstimado === null || b.valorEstimado === undefined ? -Infinity : Number(b.valorEstimado);
+            return vb - va;
+          });
+        } else if (mode === 'menor_valor') {
+          arr.sort((a, b) => {
+            const va = a.valorEstimado === null || a.valorEstimado === undefined ? Infinity : Number(a.valorEstimado);
+            const vb = b.valorEstimado === null || b.valorEstimado === undefined ? Infinity : Number(b.valorEstimado);
+            return va - vb;
+          });
+        } else if (mode === 'encerramento') {
+          arr.sort((a, b) => {
+            const ta = a.dataEncerramento ? new Date(a.dataEncerramento).getTime() : Infinity;
+            const tb = b.dataEncerramento ? new Date(b.dataEncerramento).getTime() : Infinity;
+            return (Number.isNaN(ta) ? Infinity : ta) - (Number.isNaN(tb) ? Infinity : tb);
+          });
+        } else {
+          // Mais recentes (notificadaEm desc)
+          arr.sort((a, b) => {
+            const ta = a.notificadaEm ? new Date(a.notificadaEm).getTime() : 0;
+            const tb = b.notificadaEm ? new Date(b.notificadaEm).getTime() : 0;
+            return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
+          });
+        }
+        return arr;
+      }
+
+      function renderOpportunities() {
+        el.tabCountOportunidades.textContent = intFormatter.format(state.total);
+
+        if (state.loadingItems && state.items.length === 0) {
+          el.resultsCountText.textContent = 'Carregando oportunidades...';
+          el.opportunitiesContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                </svg>
+              </div>
+              <h3 class="empty-title">Carregando oportunidades...</h3>
+              <p class="empty-desc">Consultando contratações armazenadas no servidor.</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.itemsError) {
+          el.resultsCountText.textContent = 'Erro ao carregar contratações';
+          el.opportunitiesContainer.innerHTML = `
+            <div class="empty-state">
+              <h3 class="empty-title">Não foi possível carregar as contratações</h3>
+              <p class="empty-desc">${escapeHtml(state.itemsError)}</p>
+              <button type="button" class="btn btn-secondary" id="retryItemsBtn">Tentar novamente</button>
+            </div>
+          `;
+          const retryBtn = document.getElementById('retryItemsBtn');
+          if (retryBtn) retryBtn.addEventListener('click', loadContratacoes);
+          return;
+        }
+
+        const sorted = sortItems(state.items);
+        const hasFilters = Boolean(state.query.trim() || state.modalidade);
+        const isScanning = Boolean(state.status && state.status.isScanning);
+
+        el.resultsCountText.textContent =
+          sorted.length === 1
+            ? '1 oportunidade exibida'
+            : `${intFormatter.format(sorted.length)} oportunidades exibidas` +
+              (state.total > sorted.length ? ` (de ${intFormatter.format(state.total)} no total)` : '');
+
+        if (sorted.length === 0) {
+          if (isScanning && !hasFilters) {
+            el.opportunitiesContainer.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+                  </svg>
+                </div>
+                <h3 class="empty-title">Primeira varredura em andamento</h3>
+                <p class="empty-desc">Estamos buscando e filtrando licitações de TI no PNCP. As novas oportunidades aparecerão automaticamente aqui assim que a varredura concluir.</p>
+              </div>
+            `;
+            return;
+          }
+
+          if (hasFilters) {
+            el.opportunitiesContainer.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.3-4.3"/>
+                  </svg>
+                </div>
+                <h3 class="empty-title">Nenhuma oportunidade encontrada com os filtros atuais</h3>
+                <p class="empty-desc">Tente ajustar os termos da busca ou selecionar todas as modalidades.</p>
+                <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Limpar filtros</button>
+              </div>
+            `;
+            const clearBtn = document.getElementById('clearFiltersBtn');
+            if (clearBtn) {
+              clearBtn.addEventListener('click', () => {
+                state.query = '';
+                state.modalidade = '';
+                el.searchInput.value = '';
+                el.clearSearchBtn.classList.remove('visible');
+                updateModalidadeButtons('');
+                loadContratacoes();
+              });
+            }
+            return;
+          }
+
+          el.opportunitiesContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>
+                  <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
+                </svg>
+              </div>
+              <h3 class="empty-title">Nenhuma oportunidade de TI registrada ainda</h3>
+              <p class="empty-desc">Execute uma varredura manual agora para consultar as contratações abertas no PNCP para a Paraíba.</p>
+              <button type="button" class="btn btn-primary" id="emptyScanBtn">Executar Varredura Agora</button>
+            </div>
+          `;
+          const emptyScanBtn = document.getElementById('emptyScanBtn');
+          if (emptyScanBtn) emptyScanBtn.addEventListener('click', triggerScan);
+          return;
+        }
+
+        const nowMs = Date.now();
+        const html = sorted.map((item) => {
+          const modNum = Number(item.modalidade);
+          const modLabel = formatModalidade(item.modalidade, item.modalidadeNome);
+          const modClass = modNum === 6 ? 'badge-cyan' : modNum === 8 ? 'badge-emerald' : '';
+
+          const orgao = escapeHtml(item.orgao || 'Órgão não informado');
+          const municipioUf = [item.municipio, item.uf].filter(Boolean).join(' / ') || 'Localidade não informada';
+          const pncpId = escapeHtml(item.numeroControlePNCP || 'Sem nº PNCP');
+          const objeto = escapeHtml(item.objeto || 'Objeto não informado');
+          const valorTexto = escapeHtml(formatCurrency(item.valorEstimado));
+
+          let encerramentoClass = '';
+          let encerramentoExtra = '';
+          if (item.dataEncerramento) {
+            const endMs = new Date(item.dataEncerramento).getTime();
+            if (!Number.isNaN(endMs)) {
+              const diffDays = (endMs - nowMs) / (1000 * 60 * 60 * 24);
+              if (diffDays >= 0 && diffDays <= 3) {
+                encerramentoClass = 'urgent';
+                encerramentoExtra = ' (Em breve)';
+              }
+            }
+          }
+          const dataEncerramentoTexto = item.dataEncerramento
+            ? escapeHtml(formatDateTime(item.dataEncerramento) + encerramentoExtra)
+            : 'Não informado';
+          const notificadaTexto = item.notificadaEm ? escapeHtml(formatDateTime(item.notificadaEm)) : '--';
+
+          const keywords = Array.isArray(item.palavrasChave) ? item.palavrasChave : [];
+          const tagsHtml = keywords.length > 0
+            ? keywords.map(kw => `<span class="tag">${escapeHtml(kw)}</span>`).join('')
+            : '<span class="tag">TI / Tecnologia</span>';
+
+          const pncpUrl = sanitizeHttpUrl(item.linkPncp);
+          const origemUrl = sanitizeHttpUrl(item.linkOrigem);
+
+          const linksHtml = [
+            pncpUrl
+              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(pncpUrl)}" target="_blank" rel="noopener noreferrer">
+                   Abrir no PNCP
+                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                     <polyline points="15 3 21 3 21 9"/>
+                     <line x1="10" y1="14" x2="21" y2="3"/>
+                   </svg>
+                 </a>`
+              : '',
+            origemUrl
+              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(origemUrl)}" target="_blank" rel="noopener noreferrer">
+                   Portal de Origem
+                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                     <polyline points="15 3 21 3 21 9"/>
+                     <line x1="10" y1="14" x2="21" y2="3"/>
+                   </svg>
+                 </a>`
+              : ''
+          ].join('');
+
+          const telegramChip = item.enviadoTelegram
+            ? '<span class="badge badge-emerald" title="Alerta enviado via Telegram">Enviado Telegram</span>'
+            : '';
+
+          return `
+            <article class="opp-card">
+              <div class="opp-top">
+                <div class="opp-badges">
+                  <span class="badge ${modClass}">${escapeHtml(modLabel)}</span>
+                  ${telegramChip}
+                </div>
+                <span class="opp-pncp" title="Número de Controle PNCP">${pncpId}</span>
+              </div>
+
+              <h3 class="opp-org">${orgao}</h3>
+              <div class="opp-location">
+                <span class="opp-location-item">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  ${escapeHtml(municipioUf)}
+                </span>
+                ${item.cnpj ? `<span class="opp-location-item">CNPJ: ${escapeHtml(item.cnpj)}</span>` : ''}
+              </div>
+
+              <div class="opp-object">${objeto}</div>
+
+              <div class="opp-details">
+                <div class="opp-detail">
+                  <span class="opp-detail-label">Modalidade</span>
+                  <span class="opp-detail-value">${escapeHtml(modLabel)}</span>
+                </div>
+                <div class="opp-detail">
+                  <span class="opp-detail-label">Valor Estimado</span>
+                  <span class="opp-detail-value ${item.valorEstimado !== null && item.valorEstimado !== undefined ? 'money' : ''}">${valorTexto}</span>
+                </div>
+                <div class="opp-detail">
+                  <span class="opp-detail-label">Encerramento das Propostas</span>
+                  <span class="opp-detail-value ${encerramentoClass}">${dataEncerramentoTexto}</span>
+                </div>
+                <div class="opp-detail">
+                  <span class="opp-detail-label">Capturada em</span>
+                  <span class="opp-detail-value">${notificadaTexto}</span>
+                </div>
+              </div>
+
+              <div class="opp-footer">
+                <div class="tags-wrap" aria-label="Palavras-chave encontradas">${tagsHtml}</div>
+                <div class="opp-links">${linksHtml}</div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        el.opportunitiesContainer.innerHTML = html;
+      }
+
+      function renderHistory() {
+        const items = Array.isArray(state.history) ? state.history : [];
+        el.tabCountHistorico.textContent = intFormatter.format(items.length);
+
+        if (items.length === 0) {
+          el.historyContainer.innerHTML = `
+            <div class="empty-state">
+              <h3 class="empty-title">Nenhuma varredura registrada</h3>
+              <p class="empty-desc">O histórico de execuções aparecerá aqui após a conclusão da primeira varredura.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const rowsHtml = items.map((row) => {
+          const erros = Number(row.erros ?? 0);
+          const errosBadge = erros > 0
+            ? `<span class="badge badge-rose">${intFormatter.format(erros)}</span>`
+            : `<span class="badge badge-emerald">0</span>`;
+
+          return `
+            <tr>
+              <td>#${escapeHtml(row.id)}</td>
+              <td>${escapeHtml(formatDateTime(row.iniciadaEm))}</td>
+              <td>${escapeHtml(row.uf || '--')} (${escapeHtml(formatModalidadesList(row.modalidades))})</td>
+              <td>${intFormatter.format(row.analisadas ?? 0)}</td>
+              <td>${intFormatter.format(row.candidatas ?? 0)}</td>
+              <td><strong>${intFormatter.format(row.novas ?? 0)}</strong></td>
+              <td>${intFormatter.format(row.enviadas ?? 0)}</td>
+              <td>${errosBadge}</td>
+              <td>${escapeHtml(formatDuration(row.duracaoMs))}</td>
+            </tr>
+          `;
+        }).join('');
+
+        el.historyContainer.innerHTML = `
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Data / Hora</th>
+                    <th>Escopo</th>
+                    <th>Analisadas</th>
+                    <th>Candidatas</th>
+                    <th>Novas</th>
+                    <th>Enviadas</th>
+                    <th>Erros</th>
+                    <th>Duração</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderKeywords() {
+        const kw = (state.status && state.status.keywords) || { include: [], exclude: [] };
+        const includeList = Array.isArray(kw.include) ? kw.include : [];
+        const excludeList = Array.isArray(kw.exclude) ? kw.exclude : [];
+
+        el.tabCountKeywords.textContent = intFormatter.format(includeList.length + excludeList.length);
+
+        const includeHtml = includeList.length > 0
+          ? includeList.map(word =>
+              `<button type="button" class="tag tag-include" data-kw-search="${escapeHtml(word)}" title="Filtrar oportunidades por '${escapeHtml(word)}'">${escapeHtml(word)}</button>`
+            ).join('')
+          : '<span style="color: var(--text-muted); font-size: 0.85rem;">Nenhuma palavra-chave de inclusão configurada.</span>';
+
+        const excludeHtml = excludeList.length > 0
+          ? excludeList.map(word => `<span class="tag tag-exclude">${escapeHtml(word)}</span>`).join('')
+          : '<span style="color: var(--text-muted); font-size: 0.85rem;">Nenhuma palavra-chave de exclusão configurada.</span>';
+
+        el.keywordsContainer.innerHTML = `
+          <div class="keywords-grid">
+            <article class="kw-card">
+              <h3 class="kw-card-title">
+                <span>Palavras-chave de Inclusão (TI)</span>
+                <span class="badge badge-emerald">${intFormatter.format(includeList.length)}</span>
+              </h3>
+              <p class="kw-card-sub">Termos monitorados no objeto da contratação. Clique em qualquer tag para filtrar as oportunidades.</p>
+              <div class="tags-wrap">${includeHtml}</div>
+            </article>
+
+            <article class="kw-card">
+              <h3 class="kw-card-title">
+                <span>Palavras-chave de Exclusão</span>
+                <span class="badge badge-rose">${intFormatter.format(excludeList.length)}</span>
+              </h3>
+              <p class="kw-card-sub">Termos que descartam falsos positivos fora do escopo de Tecnologia da Informação.</p>
+              <div class="tags-wrap">${excludeHtml}</div>
+            </article>
+          </div>
+        `;
+
+        el.keywordsContainer.querySelectorAll('[data-kw-search]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const term = btn.getAttribute('data-kw-search') || '';
+            state.query = term;
+            el.searchInput.value = term;
+            el.clearSearchBtn.classList.toggle('visible', Boolean(term));
+            switchTab('oportunidades');
+            loadContratacoes();
+          });
+        });
+      }
+
+      function updatePolling() {
+        const isScanning = Boolean(state.status && state.status.isScanning);
+
+        if (isScanning && !state.pollTimer) {
+          state.pollTimer = setInterval(async () => {
+            await loadStatus();
+          }, 2000);
+        } else if (!isScanning && state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+
+        if (state.wasScanning && !isScanning) {
+          showToast('Varredura concluída! Atualizando oportunidades e histórico.', 'success');
+          loadContratacoes();
+          loadHistorico();
+        }
+
+        state.wasScanning = isScanning;
+      }
+
+      async function loadStatus() {
+        try {
+          state.status = await fetchJson('/api/status');
+          renderStatus();
+          updatePolling();
+          if (state.items.length === 0 && !state.loadingItems) {
+            renderOpportunities();
+          }
+        } catch (err) {
+          showToast(`Falha ao consultar status: ${err.message}`, 'error');
+        }
+      }
+
+      async function loadContratacoes() {
+        state.loadingItems = true;
+        state.itemsError = null;
+        if (state.items.length === 0) renderOpportunities();
+
+        try {
+          const params = new URLSearchParams();
+          if (state.query.trim()) params.set('q', state.query.trim());
+          if (state.modalidade) params.set('modalidade', state.modalidade);
+          const qs = params.toString();
+          const url = qs ? `/api/contratacoes?${qs}` : '/api/contratacoes';
+          const data = await fetchJson(url);
+          state.items = Array.isArray(data.items) ? data.items : [];
+          state.total = typeof data.total === 'number' ? data.total : state.items.length;
+        } catch (err) {
+          state.itemsError = err.message || 'Erro desconhecido';
+        } finally {
+          state.loadingItems = false;
+          renderOpportunities();
+        }
+      }
+
+      async function loadHistorico() {
+        try {
+          const data = await fetchJson('/api/historico');
+          state.history = Array.isArray(data.items) ? data.items : [];
+          renderHistory();
+        } catch (err) {
+          showToast(`Falha ao carregar histórico: ${err.message}`, 'error');
+        }
+      }
+
+      async function triggerScan() {
+        el.scanBtn.disabled = true;
+        try {
+          const res = await fetchJson('/api/scan', { method: 'POST' });
+          if (res.alreadyRunning) {
+            showToast(res.message || 'Já existe uma varredura em andamento.', 'info');
+          } else if (res.started) {
+            showToast(res.message || 'Varredura iniciada em segundo plano.', 'success');
+          } else {
+            showToast(res.message || 'Solicitação de varredura processada.', 'info');
+          }
+          await loadStatus();
+        } catch (err) {
+          showToast(`Não foi possível iniciar a varredura: ${err.message}`, 'error');
+          el.scanBtn.disabled = false;
+        }
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.getAttribute('data-tab') === tabName;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
+        });
+      }
+
+      function updateModalidadeButtons(val) {
+        document.querySelectorAll('.seg-btn[data-modalidade]').forEach((btn) => {
+          const active = btn.getAttribute('data-modalidade') === val;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+      }
+
+      function bindEvents() {
+        el.scanBtn.addEventListener('click', triggerScan);
+
+        el.refreshBtn.addEventListener('click', async () => {
+          await Promise.all([loadStatus(), loadContratacoes(), loadHistorico()]);
+          showToast('Painel atualizado.', 'info');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        el.searchInput.addEventListener('input', (e) => {
+          const val = e.target.value;
+          state.query = val;
+          el.clearSearchBtn.classList.toggle('visible', Boolean(val));
+          clearTimeout(state.debounceTimer);
+          state.debounceTimer = setTimeout(() => {
+            loadContratacoes();
+          }, 300);
+        });
+
+        el.clearSearchBtn.addEventListener('click', () => {
+          state.query = '';
+          el.searchInput.value = '';
+          el.clearSearchBtn.classList.remove('visible');
+          clearTimeout(state.debounceTimer);
+          loadContratacoes();
+          el.searchInput.focus();
+        });
+
+        document.querySelectorAll('.seg-btn[data-modalidade]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-modalidade') || '';
+            if (state.modalidade === val) return;
+            state.modalidade = val;
+            updateModalidadeButtons(val);
+            loadContratacoes();
+          });
+        });
+
+        el.sortSelect.addEventListener('change', (e) => {
+          state.sort = e.target.value;
+          renderOpportunities();
+        });
+      }
+
+      async function init() {
+        bindEvents();
+        await Promise.all([loadStatus(), loadContratacoes(), loadHistorico()]);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

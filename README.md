@@ -1,0 +1,119 @@
+# Radar Licitações PB (TI)
+
+Serviço que consulta diariamente a API pública de consulta do **PNCP** (Portal Nacional de Contratações Públicas) em busca de Pregões Eletrônicos e Dispensas de Licitação abertos na Paraíba e relacionados à área de TI. Cada oportunidade nova é enviada como alerta para um chat do Telegram.
+
+## Como funciona
+
+1. Calcula `dataFinal` (hoje + `PNCP_DATA_FINAL_DAYS`) e consulta `/contratacoes/proposta` para cada modalidade configurada (6 e 8), com `uf=PB`.
+2. Percorre todas as páginas, com pausa entre elas (`PNCP_REQUEST_DELAY_MS`).
+3. Filtra o campo `objetoCompra` por palavras-chave de TI e descarta termos de exclusão. As listas ficam em `src/config/keywords.ts`.
+4. Ignora contratações já notificadas (chave `numeroControlePNCP` no SQLite).
+5. Envia o alerta no Telegram e só então grava o registro. Se o envio falhar, a contratação será tentada na próxima varredura.
+
+## Pré-requisitos
+
+- Node.js 20 ou superior (para desenvolvimento local), ou Docker com Compose (para produção).
+- Uma conta no Telegram.
+
+## 1. Criar o bot no @BotFather
+
+1. No Telegram, abra uma conversa com **@BotFather**.
+2. Envie `/newbot` e siga as instruções (nome e nome de usuário terminado em `bot`).
+3. Ao final, o BotFather entrega um **token** no formato `123456789:AAH...`. Guarde-o; ele será o `TELEGRAM_BOT_TOKEN`.
+
+## 2. Obter o CHAT_ID
+
+**Para um chat privado:**
+1. Abra uma conversa com o seu bot e envie qualquer mensagem (ex.: `/start`).
+2. No navegador, acesse `https://api.telegram.org/bot<SEU_TOKEN>/getUpdates`.
+3. No JSON retornado, localize `"chat":{"id": 123456789, ...}`. Esse número é o `TELEGRAM_CHAT_ID`.
+
+**Para um grupo ou canal:**
+1. Adicione o bot ao grupo. Em grupos, o bot precisa ter permissão para enviar mensagens. Em canais, adicione-o como administrador.
+2. Envie uma mensagem no grupo (em grupos com privacidade ativa, mencione o bot, ex.: `@seu_bot oi`).
+3. Consulte o `getUpdates` como acima. Grupos têm ID negativo (ex.: `-1001234567890`); use esse valor.
+
+## 3. Configurar o `.env`
+
+```bash
+cp .env.example .env
+```
+
+Preencha pelo menos:
+
+```env
+TELEGRAM_BOT_TOKEN=123456789:AAH...
+TELEGRAM_CHAT_ID=-1001234567890
+```
+
+Demais variáveis já têm valores padrão adequados. Veja a descrição de cada uma em `.env.example`.
+
+## 4. Executar
+
+### Opção A: Docker (recomendado para VPS)
+
+```bash
+docker compose up -d --build
+docker compose logs -f radar
+```
+
+O banco SQLite fica em `./data/radar.db` no host, e o volume preserva o histórico entre reinícios.
+
+Para forçar uma varredura imediata dentro do container:
+
+```bash
+docker compose run --rm radar node dist/cli/scan-now.js
+```
+
+### Opção B: Local (desenvolvimento)
+
+```bash
+npm install
+npm run dev              # serviço com agendamento
+npm run scan:now         # varredura imediata e encerra
+```
+
+Para produção local, compile e rode a versão construída:
+
+```bash
+npm run build
+npm start
+npm run scan:now:prod
+```
+
+## Agendamento
+
+`CRON_SCHEDULES` aceita uma lista de expressões cron separadas por vírgula, avaliadas no fuso `TZ`. O padrão `30 8 * * *,30 14 * * *` executa às 08:30 e às 14:30 (horário de Recife).
+
+Para executar apenas uma vez por dia, use `CRON_SCHEDULES=30 8 * * *`.
+
+## Logs
+
+Os logs são linhas JSON no stdout (erros no stderr). Exemplo do resumo ao fim de cada varredura:
+
+```json
+{"time":"...","level":"info","message":"Varredura concluída","analisadas":1240,"candidatas":12,"novas":3,"enviadas":3,"erros":0,"duracaoMs":84211}
+```
+
+Ao final de cada execução, o log informa total analisado, candidatas, novas, enviadas e erros.
+
+## Estrutura do projeto
+
+```
+src/
+├── config/        env.ts (validação com zod) · keywords.ts (listas editáveis)
+├── services/      pncp-client · filter · telegram · scanner · alert-message
+├── repositories/  contratacao.repository.ts (SQLite)
+├── utils/         logger · retry · format · text · sleep
+├── types/         pncp.types.ts
+├── jobs/          cron.ts
+├── cli/           scan-now.ts
+└── index.ts       entrypoint
+```
+
+## Observações
+
+- A API de consulta do PNCP não exige autenticação, mas pode ficar indisponível ocasionalmente. Erros transitórios são repetidos com backoff exponencial (2s, 4s, 8s), e o processo não é derrubado.
+- Sobre `PNCP_DATA_FINAL_DAYS`: a API usa `dataFinal` como limite do prazo de propostas. O padrão de 90 dias cobre a maioria das contratações abertas. Ajuste conforme a sua necessidade.
+- O filtro considera apenas contratações com situação "Divulgada" quando o campo vier preenchido, o que descarta suspensas, revogadas e anuladas.
+- Links: o alerta traz o link oficial `https://pncp.gov.br/app/editais/{cnpj}/{ano}/{sequencial}`. Quando o campo `linkSistemaOrigem` estiver preenchido, ele aparece como segundo link.
