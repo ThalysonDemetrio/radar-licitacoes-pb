@@ -504,7 +504,7 @@
     /* Filter Bar */
     .filter-bar {
       display: grid;
-      grid-template-columns: minmax(220px, 1.5fr) auto minmax(190px, auto);
+      grid-template-columns: minmax(220px, 1.5fr) auto minmax(185px, auto) minmax(185px, auto);
       gap: 12px;
       align-items: center;
       padding: 14px 16px;
@@ -514,7 +514,16 @@
       margin-bottom: 16px;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 1080px) {
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .filter-bar .search-wrap {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 680px) {
       .filter-bar {
         grid-template-columns: 1fr;
       }
@@ -791,6 +800,302 @@
       gap: 8px;
     }
 
+    /* Edital Requirements & Porte Summary */
+    .edital-summary-box {
+      margin: 0 0 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .edital-summary-box.porte-exclusiva {
+      border-color: var(--emerald-border);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(15, 23, 42, 0.78));
+    }
+
+    .edital-summary-box.porte-cota {
+      border-color: var(--amber-border);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.78));
+    }
+
+    .edital-summary-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .edital-summary-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .porte-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .porte-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-secondary);
+    }
+
+    .porte-pill.sim {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .porte-pill.nao {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-bright);
+    }
+
+    .porte-pill.indefinido {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .edital-porte-obs {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    .req-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .req-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-secondary);
+    }
+
+    .req-chip.exigido {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-bright);
+    }
+
+    .req-chip.permitido {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-bright);
+    }
+
+    .req-chip.vedado {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-bright);
+    }
+
+    .req-chip.facultativo {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
+    .edital-warning {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--amber-bright);
+    }
+
+    /* Expandable Full Details */
+    .edital-details {
+      margin: 0 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(11, 18, 34, 0.55);
+      overflow: hidden;
+    }
+
+    .edital-details summary {
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--cyan-bright);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      list-style: none;
+      user-select: none;
+    }
+
+    .edital-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .edital-details summary:hover {
+      background: rgba(6, 182, 212, 0.08);
+    }
+
+    .edital-details-body {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .edital-section-title {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .req-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .req-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .req-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .req-item-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .req-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .req-item-desc {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .req-quote {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-left: 3px solid var(--cyan-border);
+      background: rgba(7, 11, 20, 0.65);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .pncp-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .items-mini-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .items-mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .items-mini-table th,
+    .items-mini-table td {
+      padding: 8px 10px;
+      white-space: normal;
+      vertical-align: top;
+    }
+
+    .items-mini-table td.num,
+    .items-mini-table th.num {
+      white-space: nowrap;
+    }
+
+    .files-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-link-card {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .file-link-card:hover {
+      border-color: var(--cyan-border);
+      color: var(--cyan-bright);
+    }
+
     /* Empty / Error State */
     .empty-state {
       text-align: center;
@@ -1032,7 +1337,7 @@
           </span>
         </div>
         <div class="kpi-value" id="kpiTotal">--</div>
-        <div class="kpi-sub">Licitações filtradas no banco</div>
+        <div class="kpi-sub" id="kpiTotalSub">Licitações filtradas no banco</div>
       </article>
 
       <article class="kpi-card">
@@ -1146,6 +1451,15 @@
           <button type="button" class="seg-btn" data-modalidade="8" aria-pressed="false">Dispensa Eletrônica</button>
         </div>
 
+        <select id="porteSelect" class="select-field" aria-label="Filtrar por porte / participação">
+          <option value="">Porte: Todos</option>
+          <option value="exclusiva_me_epp">Exclusiva ME / EPP / MEI</option>
+          <option value="exclusiva_mei">Exclusiva para MEI</option>
+          <option value="cota_me_epp">Cota Reservada ME / EPP</option>
+          <option value="ampla">Ampla Concorrência</option>
+          <option value="aceita_mei">Aceita MEI</option>
+        </select>
+
         <select id="sortSelect" class="select-field" aria-label="Ordenar oportunidades">
           <option value="recentes">Ordenar: Mais recentes</option>
           <option value="maior_valor">Ordenar: Maior valor</option>
@@ -1188,6 +1502,7 @@
         history: [],
         query: '',
         modalidade: '',
+        porte: '',
         sort: 'recentes',
         activeTab: 'oportunidades',
         wasScanning: false,
@@ -1221,6 +1536,7 @@
         progCandidatas: document.getElementById('progCandidatas'),
         progNovas: document.getElementById('progNovas'),
         kpiTotal: document.getElementById('kpiTotal'),
+        kpiTotalSub: document.getElementById('kpiTotalSub'),
         kpiPregao: document.getElementById('kpiPregao'),
         kpiDispensa: document.getElementById('kpiDispensa'),
         kpiValor: document.getElementById('kpiValor'),
@@ -1231,6 +1547,7 @@
         tabCountKeywords: document.getElementById('tabCountKeywords'),
         searchInput: document.getElementById('searchInput'),
         clearSearchBtn: document.getElementById('clearSearchBtn'),
+        porteSelect: document.getElementById('porteSelect'),
         sortSelect: document.getElementById('sortSelect'),
         resultsCountText: document.getElementById('resultsCountText'),
         opportunitiesContainer: document.getElementById('opportunitiesContainer'),
@@ -1375,6 +1692,12 @@
         // KPIs
         const stats = s.summaryStats || {};
         el.kpiTotal.textContent = intFormatter.format(stats.totalOportunidades ?? 0);
+        if (el.kpiTotalSub) {
+          const excl = stats.totalExclusivaMeEpp ?? 0;
+          const analisadas = stats.totalAnalisadasEdital ?? 0;
+          el.kpiTotalSub.textContent =
+            `${intFormatter.format(excl)} exclusivas ME/EPP • ${intFormatter.format(analisadas)} editais analisados`;
+        }
         el.kpiPregao.textContent = intFormatter.format(stats.totalPregao ?? 0);
         el.kpiDispensa.textContent = intFormatter.format(stats.totalDispensa ?? 0);
         el.kpiValor.textContent = brlFormatter.format(Number(stats.valorTotalAcumulado ?? 0));
@@ -1500,7 +1823,7 @@
         }
 
         const sorted = sortItems(state.items);
-        const hasFilters = Boolean(state.query.trim() || state.modalidade);
+        const hasFilters = Boolean(state.query.trim() || state.modalidade || state.porte);
         const isScanning = Boolean(state.status && state.status.isScanning);
 
         el.resultsCountText.textContent =
@@ -1544,7 +1867,9 @@
               clearBtn.addEventListener('click', () => {
                 state.query = '';
                 state.modalidade = '';
+                state.porte = '';
                 el.searchInput.value = '';
+                el.porteSelect.value = '';
                 el.clearSearchBtn.classList.remove('visible');
                 updateModalidadeButtons('');
                 loadContratacoes();
@@ -1647,11 +1972,248 @@
             ? '<span class="badge badge-emerald" title="Alerta enviado via Telegram">Enviado Telegram</span>'
             : '';
 
+          const det = item.detalhesEdital || null;
+          const porte = det && det.porte ? det.porte : null;
+          const porteCodigo = (porte && porte.codigo) || item.porteCodigo || 'NAO_IDENTIFICADO';
+          const porteRotulo = (porte && porte.rotulo) || item.porteRotulo || 'Edital não analisado';
+
+          const porteBadgeClass =
+            porteCodigo === 'EXCLUSIVA_MEI' || porteCodigo === 'EXCLUSIVA_ME_EPP'
+              ? 'badge-emerald'
+              : porteCodigo === 'COTA_RESERVADA_ME_EPP' || porteCodigo === 'SUBCONTRATACAO_ME_EPP'
+                ? 'badge-amber'
+                : porteCodigo === 'AMPLA_COM_PREFERENCIA_ME_EPP'
+                  ? 'badge-cyan'
+                  : '';
+
+          const porteBadgeHtml = `<span class="badge ${porteBadgeClass}" title="Enquadramento de participação">${escapeHtml(porteRotulo)}</span>`;
+          const meiVedadoBadge =
+            (porte && porte.aceitaMei === 'nao') || item.aceitaMei === 'nao'
+              ? '<span class="badge badge-rose">MEI Vedado</span>'
+              : '';
+          const srpBadge = det && det.srp === true
+            ? '<span class="badge badge-cyan">SRP (Registro de Preços)</span>'
+            : '';
+
+          function renderAceitacaoChip(sigla, val) {
+            const cls = val === 'sim' ? 'sim' : val === 'nao' ? 'nao' : 'indefinido';
+            const txt = val === 'sim' ? 'Sim' : val === 'nao' ? 'Não / Vedado' : 'Consultar edital';
+            return `<span class="porte-pill ${cls}"><strong>${escapeHtml(sigla)}:</strong> ${escapeHtml(txt)}</span>`;
+          }
+
+          function formatFonteLabel(fonte) {
+            if (fonte === 'pncp_e_pdf') return 'PNCP + PDF do Edital';
+            if (fonte === 'edital_pdf') return 'PDF do Edital';
+            return 'API PNCP';
+          }
+
+          function formatStatusLabel(status) {
+            if (status === 'exigido') return 'Exigido';
+            if (status === 'permitido') return 'Permitido';
+            if (status === 'vedado') return 'Vedado';
+            if (status === 'facultativo') return 'Facultativo';
+            return 'Informativo';
+          }
+
+          let editalSummaryHtml = '';
+          let editalDetailsHtml = '';
+
+          if (det && porte) {
+            const summaryBoxClass =
+              porteCodigo === 'EXCLUSIVA_MEI' || porteCodigo === 'EXCLUSIVA_ME_EPP'
+                ? 'porte-exclusiva'
+                : porteCodigo === 'COTA_RESERVADA_ME_EPP'
+                  ? 'porte-cota'
+                  : '';
+
+            const reqs = Array.isArray(det.requisitos) ? det.requisitos : [];
+            const reqChipsHtml = reqs
+              .filter(r => r.categoria !== 'Porte / Participação')
+              .map(r => `<span class="req-chip ${escapeHtml(r.status || 'informativo')}" title="${escapeHtml(r.resumo)}">${escapeHtml(r.titulo)}</span>`)
+              .join('');
+
+            const avisosHtml = Array.isArray(det.avisosAnalise) && det.avisosAnalise.length > 0
+              ? `<div class="edital-warning">Obs. leitura do edital: ${escapeHtml(det.avisosAnalise.join(' • '))}</div>`
+              : '';
+
+            editalSummaryHtml = `
+              <div class="edital-summary-box ${summaryBoxClass}">
+                <div class="edital-summary-head">
+                  <span class="edital-summary-title">O que o edital exige &amp; Participação (${escapeHtml(formatFonteLabel(porte.fonte))})</span>
+                  <div class="porte-pills">
+                    ${renderAceitacaoChip('MEI', porte.aceitaMei)}
+                    ${renderAceitacaoChip('ME', porte.aceitaMe)}
+                    ${renderAceitacaoChip('EPP', porte.aceitaEpp)}
+                  </div>
+                </div>
+                <p class="edital-porte-obs">${escapeHtml(porte.observacao)}</p>
+                ${reqChipsHtml ? `<div class="req-chips">${reqChipsHtml}</div>` : ''}
+                ${avisosHtml}
+              </div>
+            `;
+
+            const reqListHtml = reqs.map(r => `
+              <div class="req-item">
+                <div class="req-item-head">
+                  <span class="req-item-title">${escapeHtml(r.titulo)}</span>
+                  <div class="req-item-meta">
+                    <span class="req-chip ${escapeHtml(r.status || 'informativo')}">${escapeHtml(formatStatusLabel(r.status))}</span>
+                    <span>${escapeHtml(r.categoria)}</span>
+                    <span>• ${escapeHtml(formatFonteLabel(r.fonte))}</span>
+                  </div>
+                </div>
+                <p class="req-item-desc">${escapeHtml(r.resumo)}</p>
+                ${r.trecho ? `<blockquote class="req-quote">"${escapeHtml(r.trecho)}"</blockquote>` : ''}
+              </div>
+            `).join('');
+
+            const pncpMetaItems = [
+              det.amparoLegal ? { label: 'Amparo Legal', value: det.amparoLegal } : null,
+              det.modoDisputa ? { label: 'Modo de Disputa', value: det.modoDisputa } : null,
+              det.criterioJulgamento ? { label: 'Critério de Julgamento', value: det.criterioJulgamento } : null,
+              det.processo ? { label: 'Processo', value: det.processo } : null,
+              det.dataAberturaProposta ? { label: 'Abertura das Propostas', value: formatDateTime(det.dataAberturaProposta) } : null,
+              det.srp !== null && det.srp !== undefined ? { label: 'Registro de Preços (SRP)', value: det.srp ? 'Sim' : 'Não' } : null,
+              det.orcamentoSigiloso !== null && det.orcamentoSigiloso !== undefined ? { label: 'Orçamento Sigiloso', value: det.orcamentoSigiloso ? 'Sim' : 'Não' } : null,
+            ].filter(Boolean);
+
+            const pncpMetaHtml = pncpMetaItems.length > 0 || det.informacaoComplementar
+              ? `
+                <div>
+                  <h4 class="edital-section-title">Dados Oficiais do Edital no PNCP</h4>
+                  <div class="pncp-meta-grid">
+                    ${pncpMetaItems.map(m => `
+                      <div class="opp-detail">
+                        <span class="opp-detail-label">${escapeHtml(m.label)}</span>
+                        <span class="opp-detail-value" style="font-size:0.84rem;">${escapeHtml(m.value)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                  ${det.informacaoComplementar ? `<p class="req-item-desc" style="margin-top:8px;"><strong>Informação Complementar:</strong> ${escapeHtml(det.informacaoComplementar)}</p>` : ''}
+                </div>
+              `
+              : '';
+
+            const itensArr = Array.isArray(det.itens) ? det.itens : [];
+            const itensHtml = itensArr.length > 0
+              ? `
+                <div>
+                  <h4 class="edital-section-title">Itens da Licitação (${intFormatter.format(itensArr.length)})</h4>
+                  <div class="items-mini-table-wrap">
+                    <table class="items-mini-table">
+                      <thead>
+                        <tr>
+                          <th class="num">#</th>
+                          <th>Descrição</th>
+                          <th class="num">Qtd / Un.</th>
+                          <th class="num">Valor Total</th>
+                          <th>Benefício ME/EPP</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${itensArr.map(it => {
+                          const benNome = it.tipoBeneficioNome || 'Não informado';
+                          const benCls = Number(it.tipoBeneficio) === 1
+                            ? 'badge-emerald'
+                            : Number(it.tipoBeneficio) === 3 || Number(it.tipoBeneficio) === 2
+                              ? 'badge-amber'
+                              : '';
+                          const qtdTxt = it.quantidade !== null && it.quantidade !== undefined
+                            ? `${it.quantidade} ${it.unidadeMedida || ''}`.trim()
+                            : (it.unidadeMedida || '--');
+                          const valTxt = it.orcamentoSigiloso
+                            ? 'Sigiloso'
+                            : formatCurrency(it.valorTotal !== null && it.valorTotal !== undefined ? it.valorTotal : it.valorUnitarioEstimado);
+                          return `
+                            <tr>
+                              <td class="num">${escapeHtml(it.numeroItem)}</td>
+                              <td>${escapeHtml(it.descricao)}</td>
+                              <td class="num">${escapeHtml(qtdTxt)}</td>
+                              <td class="num">${escapeHtml(valTxt)}</td>
+                              <td><span class="badge ${benCls}">${escapeHtml(benNome)}</span></td>
+                            </tr>
+                          `;
+                        }).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              `
+              : '';
+
+            const arquivosArr = Array.isArray(det.arquivos) ? det.arquivos : [];
+            const arquivosHtml = arquivosArr.length > 0
+              ? `
+                <div>
+                  <h4 class="edital-section-title">Documentos do Edital (${intFormatter.format(arquivosArr.length)})</h4>
+                  <div class="files-list">
+                    ${arquivosArr.map(arq => {
+                      const safeFileUrl = sanitizeHttpUrl(arq.urlDownload);
+                      const statusTag = arq.analisadoPdf
+                        ? `<span class="badge badge-emerald">${intFormatter.format(arq.paginasPdf || 0)} pág. lidas</span>`
+                        : arq.erroPdf
+                          ? `<span class="badge badge-amber" title="${escapeHtml(arq.erroPdf)}">PDF não lido</span>`
+                          : '';
+                      if (!safeFileUrl) return '';
+                      return `
+                        <a class="file-link-card" href="${escapeHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer">
+                          <span><strong>${escapeHtml(arq.tipoDocumento)}:</strong> ${escapeHtml(arq.titulo)}</span>
+                          ${statusTag}
+                        </a>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `
+              : '';
+
+            const reanalisarBtn = !isStaticMode
+              ? `<button type="button" class="btn btn-secondary btn-sm reanalyze-btn" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Reanalisar Edital</button>`
+              : '';
+
+            editalDetailsHtml = `
+              <details class="edital-details">
+                <summary>
+                  <span>Ver todos os detalhes do edital (${intFormatter.format(reqs.length)} requisitos • ${intFormatter.format(itensArr.length)} itens • ${intFormatter.format(arquivosArr.length)} documentos)</span>
+                  <span style="font-size:0.76rem; color:var(--text-muted);">Expandir</span>
+                </summary>
+                <div class="edital-details-body">
+                  <div>
+                    <div class="edital-section-title">
+                      <span>Requisitos e Regras Extraídas</span>
+                      ${reanalisarBtn}
+                    </div>
+                    <div class="req-list">${reqListHtml}</div>
+                  </div>
+                  ${pncpMetaHtml}
+                  ${itensHtml}
+                  ${arquivosHtml}
+                </div>
+              </details>
+            `;
+          } else {
+            const reanalisarInline = !isStaticMode
+              ? ` <button type="button" class="btn btn-secondary btn-sm reanalyze-btn" style="margin-top:8px;" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Analisar Edital Agora</button>`
+              : '';
+            editalSummaryHtml = `
+              <div class="edital-summary-box">
+                <div class="edital-summary-head">
+                  <span class="edital-summary-title">Detalhes do Edital</span>
+                </div>
+                <p class="edital-porte-obs" style="margin-bottom:0; color:var(--text-secondary);">Edital ainda não analisado para porte (MEI/ME/EPP) e requisitos.</p>
+                ${reanalisarInline}
+              </div>
+            `;
+          }
+
           return `
             <article class="opp-card">
               <div class="opp-top">
                 <div class="opp-badges">
                   <span class="badge ${modClass}">${escapeHtml(modLabel)}</span>
+                  ${porteBadgeHtml}
+                  ${meiVedadoBadge}
+                  ${srpBadge}
                   ${telegramChip}
                 </div>
                 <span class="opp-pncp" title="Número de Controle PNCP">${pncpId}</span>
@@ -1670,6 +2232,9 @@
               </div>
 
               <div class="opp-object">${objeto}</div>
+
+              ${editalSummaryHtml}
+              ${editalDetailsHtml}
 
               <div class="opp-details">
                 <div class="opp-detail">
@@ -1699,6 +2264,28 @@
         }).join('');
 
         el.opportunitiesContainer.innerHTML = html;
+
+        el.opportunitiesContainer.querySelectorAll('.reanalyze-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const pncpId = btn.getAttribute('data-pncp-id');
+            if (!pncpId) return;
+            btn.disabled = true;
+            btn.textContent = 'Analisando edital...';
+            try {
+              await fetchJson('/api/contratacoes/reanalisar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ numeroControlePNCP: pncpId })
+              });
+              showToast('Edital reanalisado com sucesso.', 'success');
+              await Promise.all([loadStatus(), loadContratacoes(true)]);
+            } catch (err) {
+              showToast(`Falha ao analisar edital: ${err.message}`, 'error');
+              btn.disabled = false;
+              btn.textContent = 'Reanalisar Edital';
+            }
+          });
+        });
       }
 
       function renderHistory() {
@@ -1859,18 +2446,37 @@
             }
 
             const modFilter = state.modalidade ? Number(state.modalidade) : null;
+            const porteFilter = state.porte;
             const queryNorm = normalizeSearchText(state.query.trim());
 
             const filtered = state.allStaticItems.filter((item) => {
               if (modFilter && Number(item.modalidade) !== modFilter) {
                 return false;
               }
+              if (porteFilter) {
+                const detPorte = item.detalhesEdital && item.detalhesEdital.porte ? item.detalhesEdital.porte : null;
+                const pCode = (detPorte && detPorte.codigo) || item.porteCodigo || '';
+                const pExcl = Boolean((detPorte && detPorte.exclusivaMeEpp) || item.exclusivoMeEpp);
+                const pMei = (detPorte && detPorte.aceitaMei) || item.aceitaMei || '';
+                if (porteFilter === 'exclusiva_me_epp' && !pExcl) return false;
+                if (porteFilter === 'exclusiva_mei' && pCode !== 'EXCLUSIVA_MEI') return false;
+                if (porteFilter === 'cota_me_epp' && pCode !== 'COTA_RESERVADA_ME_EPP') return false;
+                if (porteFilter === 'ampla' && pCode !== 'AMPLA_CONCORRENCIA' && pCode !== 'AMPLA_COM_PREFERENCIA_ME_EPP') return false;
+                if (porteFilter === 'aceita_mei' && pMei !== 'sim') return false;
+              }
               if (queryNorm) {
                 const keywordsText = Array.isArray(item.palavrasChave)
                   ? item.palavrasChave.join(' ')
                   : '';
+                const det = item.detalhesEdital;
+                const reqText = det && Array.isArray(det.requisitos)
+                  ? det.requisitos.map(r => `${r.titulo} ${r.resumo}`).join(' ')
+                  : '';
+                const itensText = det && Array.isArray(det.itens)
+                  ? det.itens.map(it => it.descricao).join(' ')
+                  : '';
                 const haystack = normalizeSearchText(
-                  [item.objeto, item.orgao, item.municipio, item.cnpj, keywordsText]
+                  [item.objeto, item.orgao, item.municipio, item.cnpj, item.porteRotulo, keywordsText, reqText, itensText]
                     .filter(Boolean)
                     .join(' ')
                 );
@@ -1887,6 +2493,7 @@
             const params = new URLSearchParams();
             if (state.query.trim()) params.set('q', state.query.trim());
             if (state.modalidade) params.set('modalidade', state.modalidade);
+            if (state.porte) params.set('porte', state.porte);
             const qs = params.toString();
             const url = qs ? `/api/contratacoes?${qs}` : '/api/contratacoes';
             const data = await fetchJson(url);
@@ -2002,6 +2609,11 @@
             updateModalidadeButtons(val);
             loadContratacoes();
           });
+        });
+
+        el.porteSelect.addEventListener('change', (e) => {
+          state.porte = e.target.value;
+          loadContratacoes();
         });
 
         el.sortSelect.addEventListener('change', (e) => {

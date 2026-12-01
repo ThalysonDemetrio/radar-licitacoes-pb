@@ -53,3 +53,54 @@ export interface PncpProposalQuery {
   dataFinal: string; // YYYYMMDD
   codigoModalidadeContratacao: number;
 }
+
+export interface PncpAmparoLegal {
+  codigo?: number | null;
+  nome?: string | null;
+  descricao?: string | null;
+}
+
+export interface PncpCompraDetalhe extends PncpContratacao {
+  amparoLegal?: PncpAmparoLegal | null;
+  modoDisputaId?: number | null;
+  modoDisputaNome?: string | null;
+  tipoInstrumentoConvocatorioId?: number | null;
+  tipoInstrumentoConvocatorioNome?: string | null;
+  srp?: boolean | null;
+  processo?: string | null;
+  orcamentoSigilosoCodigo?: number | null;
+  orcamentoSigilosoDescricao?: string | null;
+}
+
+export interface PncpCompraItem {
+  numeroItem: number;
+  descricao: string;
+  materialOuServico?: string | null;
+  materialOuServicoNome?: string | null;
+  valorUnitarioEstimado?: number | null;
+  valorTotal?: number | null;
+  quantidade?: number | null;
+  unidadeMedida?: string | null;
+  orcamentoSigiloso?: boolean | null;
+  criterioJulgamentoId?: number | null;
+  criterioJulgamentoNome?: string | null;
+  situacaoCompraItemNome?: string | null;
+  tipoBeneficio?: number | null;
+  tipoBeneficioNome?: string | null;
+  incentivoProdutivoBasico?: boolean | null;
+  exigenciaConteudoNacional?: boolean | null;
+  aplicabilidadeMargemPreferenciaNormal?: boolean | null;
+  informacaoComplementar?: string | null;
+}
+
+export interface PncpCompraArquivo {
+  sequencialDocumento: number;
+  titulo?: string | null;
+  tipoDocumentoId?: number | null;
+  tipoDocumentoNome?: string | null;
+  tipoDocumentoDescricao?: string | null;
+  url?: string | null;
+  uri?: string | null;
+  statusAtivo?: boolean | null;
+  dataPublicacaoPncp?: string | null;
+}

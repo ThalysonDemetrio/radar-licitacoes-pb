@@ -3,6 +3,7 @@ import path from 'node:path';
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import { config } from '../config/env';
 import type { FilterService } from '../services/filter.service';
+import type { AceitacaoPorte, EditalDetalhes, PorteParticipacaoCodigo } from '../types/edital.types';
 import { modalidadeLabel } from '../utils/format';
 
 export interface ContratacaoRecord {
@@ -20,6 +21,7 @@ export interface ContratacaoRecord {
   linkPncp?: string | null;
   linkOrigem?: string | null;
   enviadoTelegram: boolean;
+  detalhesEdital?: EditalDetalhes | null;
 }
 
 export interface ContratacaoSalva {
@@ -38,6 +40,12 @@ export interface ContratacaoSalva {
   linkOrigem: string | null;
   enviadoTelegram: boolean;
   notificadaEm: string;
+  porteCodigo: PorteParticipacaoCodigo | null;
+  porteRotulo: string | null;
+  exclusivoMeEpp: boolean;
+  aceitaMei: AceitacaoPorte | null;
+  detalhesEdital: EditalDetalhes | null;
+  detalhesAtualizadoEm: string | null;
 }
 
 export interface ScanHistoryInput {
@@ -61,6 +69,9 @@ export interface SummaryStats {
   totalOportunidades: number;
   totalPregao: number;
   totalDispensa: number;
+  totalExclusivaMeEpp: number;
+  totalCotaMeEpp: number;
+  totalAnalisadasEdital: number;
   valorTotalAcumulado: number;
   ultimaVarredura: ScanHistoryRecord | null;
 }
@@ -81,6 +92,12 @@ interface ContratacaoRow {
   link_origem: string | null;
   enviado_telegram: number;
   notificada_em: string;
+  porte_codigo: string | null;
+  porte_rotulo: string | null;
+  exclusivo_me_epp: number | null;
+  aceita_mei: string | null;
+  detalhes_edital: string | null;
+  detalhes_atualizado_em: string | null;
 }
 
 interface ScanHistoryRow {
@@ -109,7 +126,22 @@ const EXTRA_COLUMNS: ReadonlyArray<{ name: string; definition: string }> = [
   { name: 'link_pncp', definition: 'TEXT' },
   { name: 'link_origem', definition: 'TEXT' },
   { name: 'enviado_telegram', definition: 'INTEGER NOT NULL DEFAULT 0' },
+  { name: 'porte_codigo', definition: 'TEXT' },
+  { name: 'porte_rotulo', definition: 'TEXT' },
+  { name: 'exclusivo_me_epp', definition: 'INTEGER NOT NULL DEFAULT 0' },
+  { name: 'aceita_mei', definition: 'TEXT' },
+  { name: 'detalhes_edital', definition: 'TEXT' },
+  { name: 'detalhes_atualizado_em', definition: 'TEXT' },
 ];
+
+function parseJsonObject<T>(raw: string | null): T | null {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
 
 function parseJsonArray<T>(raw: string | null, fallback: T[]): T[] {
   if (!raw) return fallback;
@@ -156,7 +188,13 @@ export class ContratacaoRepository {
         link_pncp            TEXT,
         link_origem          TEXT,
         enviado_telegram     INTEGER NOT NULL DEFAULT 0,
-        notificada_em        TEXT    NOT NULL DEFAULT (datetime('now'))
+        notificada_em        TEXT    NOT NULL DEFAULT (datetime('now')),
+        porte_codigo         TEXT,
+        porte_rotulo         TEXT,
+        exclusivo_me_epp     INTEGER NOT NULL DEFAULT 0,
+        aceita_mei           TEXT,
+        detalhes_edital      TEXT,
+        detalhes_atualizado_em TEXT
       );
 
       CREATE TABLE IF NOT EXISTS historico_varreduras (
@@ -184,20 +222,28 @@ export class ContratacaoRepository {
       INSERT INTO contratacoes_notificadas (
         numero_controle_pncp, modalidade, modalidade_nome, orgao, cnpj,
         municipio, uf, objeto, valor_estimado, data_encerramento,
-        palavras_chave, link_pncp, link_origem, enviado_telegram
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        palavras_chave, link_pncp, link_origem, enviado_telegram,
+        porte_codigo, porte_rotulo, exclusivo_me_epp, aceita_mei,
+        detalhes_edital, detalhes_atualizado_em
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(numero_controle_pncp) DO UPDATE SET
-        modalidade_nome   = COALESCE(excluded.modalidade_nome, contratacoes_notificadas.modalidade_nome),
-        orgao             = COALESCE(excluded.orgao, contratacoes_notificadas.orgao),
-        cnpj              = COALESCE(excluded.cnpj, contratacoes_notificadas.cnpj),
-        municipio         = COALESCE(excluded.municipio, contratacoes_notificadas.municipio),
-        uf                = COALESCE(excluded.uf, contratacoes_notificadas.uf),
-        valor_estimado    = COALESCE(excluded.valor_estimado, contratacoes_notificadas.valor_estimado),
-        data_encerramento = COALESCE(excluded.data_encerramento, contratacoes_notificadas.data_encerramento),
-        palavras_chave    = COALESCE(excluded.palavras_chave, contratacoes_notificadas.palavras_chave),
-        link_pncp         = COALESCE(excluded.link_pncp, contratacoes_notificadas.link_pncp),
-        link_origem       = COALESCE(excluded.link_origem, contratacoes_notificadas.link_origem),
-        enviado_telegram  = MAX(contratacoes_notificadas.enviado_telegram, excluded.enviado_telegram)
+        modalidade_nome        = COALESCE(excluded.modalidade_nome, contratacoes_notificadas.modalidade_nome),
+        orgao                  = COALESCE(excluded.orgao, contratacoes_notificadas.orgao),
+        cnpj                   = COALESCE(excluded.cnpj, contratacoes_notificadas.cnpj),
+        municipio              = COALESCE(excluded.municipio, contratacoes_notificadas.municipio),
+        uf                     = COALESCE(excluded.uf, contratacoes_notificadas.uf),
+        valor_estimado         = COALESCE(excluded.valor_estimado, contratacoes_notificadas.valor_estimado),
+        data_encerramento      = COALESCE(excluded.data_encerramento, contratacoes_notificadas.data_encerramento),
+        palavras_chave         = COALESCE(excluded.palavras_chave, contratacoes_notificadas.palavras_chave),
+        link_pncp              = COALESCE(excluded.link_pncp, contratacoes_notificadas.link_pncp),
+        link_origem            = COALESCE(excluded.link_origem, contratacoes_notificadas.link_origem),
+        enviado_telegram       = MAX(contratacoes_notificadas.enviado_telegram, excluded.enviado_telegram),
+        porte_codigo           = COALESCE(excluded.porte_codigo, contratacoes_notificadas.porte_codigo),
+        porte_rotulo           = COALESCE(excluded.porte_rotulo, contratacoes_notificadas.porte_rotulo),
+        exclusivo_me_epp       = MAX(contratacoes_notificadas.exclusivo_me_epp, excluded.exclusivo_me_epp),
+        aceita_mei             = COALESCE(excluded.aceita_mei, contratacoes_notificadas.aceita_mei),
+        detalhes_edital        = COALESCE(excluded.detalhes_edital, contratacoes_notificadas.detalhes_edital),
+        detalhes_atualizado_em = COALESCE(excluded.detalhes_atualizado_em, contratacoes_notificadas.detalhes_atualizado_em)
     `);
 
     this.insertHistoryStmt = this.db.prepare(`
@@ -230,6 +276,7 @@ export class ContratacaoRepository {
   }
 
   saveContratacao(record: ContratacaoRecord): void {
+    const detalhes = record.detalhesEdital ?? null;
     this.upsertStmt.run(
       record.numeroControlePNCP,
       record.modalidade,
@@ -245,7 +292,79 @@ export class ContratacaoRepository {
       record.linkPncp ?? null,
       record.linkOrigem ?? null,
       record.enviadoTelegram ? 1 : 0,
+      detalhes?.porte.codigo ?? null,
+      detalhes?.porte.rotulo ?? null,
+      detalhes?.porte.exclusivaMeEpp ? 1 : 0,
+      detalhes?.porte.aceitaMei ?? null,
+      detalhes ? JSON.stringify(detalhes) : null,
+      detalhes?.analisadoEm ?? null,
     );
+  }
+
+  updateDetalhesEdital(numeroControlePNCP: string, detalhes: EditalDetalhes): void {
+    this.db
+      .prepare(
+        `UPDATE contratacoes_notificadas
+         SET porte_codigo = ?,
+             porte_rotulo = ?,
+             exclusivo_me_epp = ?,
+             aceita_mei = ?,
+             detalhes_edital = ?,
+             detalhes_atualizado_em = ?
+         WHERE numero_controle_pncp = ?`,
+      )
+      .run(
+        detalhes.porte.codigo,
+        detalhes.porte.rotulo,
+        detalhes.porte.exclusivaMeEpp ? 1 : 0,
+        detalhes.porte.aceitaMei,
+        JSON.stringify(detalhes),
+        detalhes.analisadoEm,
+        numeroControlePNCP,
+      );
+  }
+
+  private mapRow(row: ContratacaoRow): ContratacaoSalva {
+    return {
+      numeroControlePNCP: row.numero_controle_pncp,
+      modalidade: row.modalidade,
+      modalidadeNome: row.modalidade_nome,
+      orgao: row.orgao,
+      cnpj: row.cnpj,
+      municipio: row.municipio,
+      uf: row.uf,
+      objeto: row.objeto,
+      valorEstimado: row.valor_estimado,
+      dataEncerramento: row.data_encerramento,
+      palavrasChave: parseJsonArray<string>(row.palavras_chave, []),
+      linkPncp: row.link_pncp,
+      linkOrigem: row.link_origem,
+      enviadoTelegram: row.enviado_telegram === 1,
+      notificadaEm: row.notificada_em,
+      porteCodigo: (row.porte_codigo as PorteParticipacaoCodigo | null) ?? null,
+      porteRotulo: row.porte_rotulo ?? null,
+      exclusivoMeEpp: row.exclusivo_me_epp === 1,
+      aceitaMei: (row.aceita_mei as AceitacaoPorte | null) ?? null,
+      detalhesEdital: parseJsonObject<EditalDetalhes>(row.detalhes_edital),
+      detalhesAtualizadoEm: row.detalhes_atualizado_em ?? null,
+    };
+  }
+
+  getById(numeroControlePNCP: string): ContratacaoSalva | null {
+    const row = this.db
+      .prepare('SELECT * FROM contratacoes_notificadas WHERE numero_controle_pncp = ? LIMIT 1')
+      .get(numeroControlePNCP) as unknown as ContratacaoRow | undefined;
+    return row ? this.mapRow(row) : null;
+  }
+
+  listForEnrichment(forceAll = false): ContratacaoSalva[] {
+    const where = forceAll ? '' : 'WHERE detalhes_edital IS NULL';
+    const rows = this.db
+      .prepare(
+        `SELECT * FROM contratacoes_notificadas ${where} ORDER BY datetime(notificada_em) DESC, rowid DESC`,
+      )
+      .all() as unknown as ContratacaoRow[];
+    return rows.map((row) => this.mapRow(row));
   }
 
   markNotified(record: { numeroControlePNCP: string; modalidade: number; objeto: string }): void {
@@ -276,6 +395,7 @@ export class ContratacaoRepository {
   listContratacoes(filters?: {
     search?: string;
     modalidade?: number;
+    porte?: string;
     limit?: number;
   }): ContratacaoSalva[] {
     const conditions: string[] = [];
@@ -286,12 +406,26 @@ export class ContratacaoRepository {
       args.push(filters.modalidade);
     }
 
+    if (filters?.porte) {
+      if (filters.porte === 'exclusiva_me_epp') {
+        conditions.push("exclusivo_me_epp = 1");
+      } else if (filters.porte === 'exclusiva_mei') {
+        conditions.push("porte_codigo = 'EXCLUSIVA_MEI'");
+      } else if (filters.porte === 'cota_me_epp') {
+        conditions.push("porte_codigo = 'COTA_RESERVADA_ME_EPP'");
+      } else if (filters.porte === 'ampla') {
+        conditions.push("porte_codigo IN ('AMPLA_CONCORRENCIA', 'AMPLA_COM_PREFERENCIA_ME_EPP')");
+      } else if (filters.porte === 'aceita_mei') {
+        conditions.push("aceita_mei = 'sim'");
+      }
+    }
+
     if (filters?.search && filters.search.trim()) {
       conditions.push(
-        '(objeto LIKE ? OR COALESCE(orgao, "") LIKE ? OR COALESCE(municipio, "") LIKE ? OR COALESCE(palavras_chave, "") LIKE ?)',
+        '(objeto LIKE ? OR COALESCE(orgao, "") LIKE ? OR COALESCE(municipio, "") LIKE ? OR COALESCE(palavras_chave, "") LIKE ? OR COALESCE(porte_rotulo, "") LIKE ? OR COALESCE(detalhes_edital, "") LIKE ?)',
       );
       const pattern = `%${filters.search.trim()}%`;
-      args.push(pattern, pattern, pattern, pattern);
+      args.push(pattern, pattern, pattern, pattern, pattern, pattern);
     }
 
     const limit = filters?.limit ?? 500;
@@ -304,23 +438,7 @@ export class ContratacaoRepository {
       )
       .all(...args) as unknown as ContratacaoRow[];
 
-    return rows.map((row) => ({
-      numeroControlePNCP: row.numero_controle_pncp,
-      modalidade: row.modalidade,
-      modalidadeNome: row.modalidade_nome,
-      orgao: row.orgao,
-      cnpj: row.cnpj,
-      municipio: row.municipio,
-      uf: row.uf,
-      objeto: row.objeto,
-      valorEstimado: row.valor_estimado,
-      dataEncerramento: row.data_encerramento,
-      palavrasChave: parseJsonArray<string>(row.palavras_chave, []),
-      linkPncp: row.link_pncp,
-      linkOrigem: row.link_origem,
-      enviadoTelegram: row.enviado_telegram === 1,
-      notificadaEm: row.notificada_em,
-    }));
+    return rows.map((row) => this.mapRow(row));
   }
 
   listScanHistory(limit = 20): ScanHistoryRecord[] {
@@ -350,6 +468,9 @@ export class ContratacaoRepository {
            COUNT(*) AS total,
            SUM(CASE WHEN modalidade = 6 THEN 1 ELSE 0 END) AS pregoes,
            SUM(CASE WHEN modalidade = 8 THEN 1 ELSE 0 END) AS dispensas,
+           SUM(CASE WHEN exclusivo_me_epp = 1 THEN 1 ELSE 0 END) AS exclusivas_me_epp,
+           SUM(CASE WHEN porte_codigo = 'COTA_RESERVADA_ME_EPP' THEN 1 ELSE 0 END) AS cotas_me_epp,
+           SUM(CASE WHEN detalhes_edital IS NOT NULL THEN 1 ELSE 0 END) AS analisadas_edital,
            COALESCE(SUM(COALESCE(valor_estimado, 0)), 0) AS valor_total
          FROM contratacoes_notificadas`,
       )
@@ -357,6 +478,9 @@ export class ContratacaoRepository {
       total: number;
       pregoes: number | null;
       dispensas: number | null;
+      exclusivas_me_epp: number | null;
+      cotas_me_epp: number | null;
+      analisadas_edital: number | null;
       valor_total: number | null;
     };
 
@@ -366,6 +490,9 @@ export class ContratacaoRepository {
       totalOportunidades: agg.total ?? 0,
       totalPregao: agg.pregoes ?? 0,
       totalDispensa: agg.dispensas ?? 0,
+      totalExclusivaMeEpp: agg.exclusivas_me_epp ?? 0,
+      totalCotaMeEpp: agg.cotas_me_epp ?? 0,
+      totalAnalisadasEdital: agg.analisadas_edital ?? 0,
       valorTotalAcumulado: agg.valor_total ?? 0,
       ultimaVarredura: history[0] ?? null,
     };

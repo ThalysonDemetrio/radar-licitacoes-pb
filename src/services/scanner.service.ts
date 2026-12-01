@@ -5,6 +5,7 @@ import { logger } from '../utils/logger';
 import { computeDataFinal } from '../utils/format';
 import { describeError } from '../utils/retry';
 import { buildAlertMessage } from './alert-message';
+import { EditalAnalyzerService } from './edital-analyzer.service';
 import type { FilterService } from './filter.service';
 import type { PncpClient } from './pncp-client';
 import type { TelegramService } from './telegram.service';
@@ -36,13 +37,17 @@ export interface ScanProgress {
 export class ScannerService {
   private runningPromise: Promise<ScanStats> | null = null;
   private progress: ScanProgress | null = null;
+  private readonly analyzer: EditalAnalyzerService;
 
   constructor(
     private readonly pncp: PncpClient,
     private readonly filter: FilterService,
     private readonly telegram: TelegramService,
     private readonly repository: ContratacaoRepository,
-  ) {}
+    analyzer?: EditalAnalyzerService,
+  ) {
+    this.analyzer = analyzer ?? new EditalAnalyzerService(pncp);
+  }
 
   isScanning(): boolean {
     return this.runningPromise !== null;
@@ -148,6 +153,21 @@ export class ScannerService {
             item.sequencialCompra,
           );
 
+          let detalhesEdital = null;
+          try {
+            detalhesEdital = await this.analyzer.analyze({
+              numeroControlePNCP: id,
+              linkPncp,
+              objetoCompra: item.objetoCompra,
+              informacaoComplementar: item.informacaoComplementar,
+            });
+          } catch (error) {
+            logger.warn('Falha ao analisar detalhes do edital na varredura', {
+              id,
+              reason: describeError(error),
+            });
+          }
+
           let enviadoTelegram = false;
           if (telegramAtivo) {
             try {
@@ -180,6 +200,7 @@ export class ScannerService {
             linkPncp,
             linkOrigem: item.linkSistemaOrigem?.trim() || null,
             enviadoTelegram,
+            detalhesEdital,
           });
 
           logger.info('Oportunidade registrada', {
@@ -187,6 +208,7 @@ export class ScannerService {
             modalidade,
             modalidadeNome: modalidadeLabel(modalidade, item.modalidadeNome),
             orgao: item.orgaoEntidade?.razaoSocial,
+            porte: detalhesEdital?.porte.rotulo ?? null,
             enviadoTelegram,
           });
         }
@@ -194,6 +216,25 @@ export class ScannerService {
         stats.erros += 1;
         logger.error('Falha ao consultar modalidade do PNCP', {
           modalidade,
+          reason: describeError(error),
+        });
+      }
+    }
+
+    const pendentes = this.repository.listForEnrichment(false);
+    for (const pendente of pendentes) {
+      try {
+        const detalhes = await this.analyzer.analyze({
+          numeroControlePNCP: pendente.numeroControlePNCP,
+          linkPncp: pendente.linkPncp,
+          objetoCompra: pendente.objeto,
+        });
+        if (detalhes) {
+          this.repository.updateDetalhesEdital(pendente.numeroControlePNCP, detalhes);
+        }
+      } catch (error) {
+        logger.warn('Falha ao enriquecer edital pendente', {
+          id: pendente.numeroControlePNCP,
           reason: describeError(error),
         });
       }

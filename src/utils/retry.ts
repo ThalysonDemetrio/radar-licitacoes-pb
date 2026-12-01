@@ -9,17 +9,22 @@ export interface RetryOptions {
   baseDelayMs?: number;
   /** Rótulo usado nos logs para identificar a operação. */
   label: string;
+  /** Status HTTP adicionais que devem disparar nova tentativa (ex.: 422 transitório do PNCP). */
+  retryStatuses?: number[];
 }
 
 /**
- * Erros transitórios valem nova tentativa: falha de rede, timeout, 429 e 5xx.
- * Erros 4xx (ex.: parâmetro inválido) não são repetidos, pois não vão mudar.
+ * Erros transitórios valem nova tentativa: falha de rede, timeout, 429, 5xx
+ * e eventuais status configurados explicitamente em retryStatuses.
+ * Outros erros 4xx não são repetidos, pois não vão mudar.
  */
-export function isRetryableError(error: unknown): boolean {
+export function isRetryableError(error: unknown, retryStatuses?: number[]): boolean {
   if (axios.isAxiosError(error)) {
     if (!error.response) return true; // rede, DNS ou timeout
     const status = error.response.status;
-    return status === 429 || status >= 500;
+    if (status === 429 || status >= 500) return true;
+    if (retryStatuses && retryStatuses.includes(status)) return true;
+    return false;
   }
   return false;
 }
@@ -32,7 +37,8 @@ export async function withRetry<T>(operation: () => Promise<T>, options: RetryOp
     try {
       return await operation();
     } catch (error) {
-      const canRetry = attempt < options.retries && isRetryableError(error);
+      const canRetry =
+        attempt < options.retries && isRetryableError(error, options.retryStatuses);
       if (!canRetry) throw error;
 
       attempt += 1;

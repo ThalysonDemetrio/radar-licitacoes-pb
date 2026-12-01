@@ -5,10 +5,41 @@ import path from 'node:path';
 import { config } from '../config/env';
 import { EXCLUDE_KEYWORDS, INCLUDE_KEYWORDS } from '../config/keywords';
 import type { ContratacaoRepository } from '../repositories/contratacao.repository';
+import { EditalAnalyzerService } from '../services/edital-analyzer.service';
+import { PncpClient } from '../services/pncp-client';
 import type { ScannerService } from '../services/scanner.service';
 import type { TelegramService } from '../services/telegram.service';
 import { logger } from '../utils/logger';
 import { describeError } from '../utils/retry';
+
+function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on('data', (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > 64 * 1024) {
+        reject(new Error('Corpo da requisição excede 64 KB'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      if (chunks.length === 0) {
+        resolve({});
+        return;
+      }
+      try {
+        const parsed: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        resolve(typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {});
+      } catch {
+        reject(new Error('JSON inválido no corpo da requisição'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
 
 /**
  * Testa se uma porta TCP está livre em localhost/0.0.0.0 antes de iniciar o servidor.
@@ -78,11 +109,12 @@ export async function startWebServer(
   scanner: ScannerService,
   telegram: TelegramService,
   preferredPort: number = config.PORT,
+  editalAnalyzer: EditalAnalyzerService = new EditalAnalyzerService(new PncpClient()),
 ): Promise<WebServerHandle> {
   const port = await findAvailablePort(preferredPort);
   const dashboardPath = resolveDashboardPath();
 
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const method = req.method ?? 'GET';
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
 
@@ -115,11 +147,44 @@ export async function startWebServer(
         const search = url.searchParams.get('q') ?? undefined;
         const modalidadeParam = url.searchParams.get('modalidade');
         const modalidade = modalidadeParam ? Number(modalidadeParam) : undefined;
+        const porte = url.searchParams.get('porte') ?? undefined;
         const items = repository.listContratacoes({
           search,
           modalidade: modalidade && Number.isInteger(modalidade) ? modalidade : undefined,
+          porte,
         });
         sendJson(res, 200, { items, total: items.length });
+        return;
+      }
+
+      if (method === 'POST' && url.pathname === '/api/contratacoes/reanalisar') {
+        const body = await readJsonBody(req);
+        const numeroControlePNCP =
+          typeof body.numeroControlePNCP === 'string' ? body.numeroControlePNCP.trim() : '';
+        if (!numeroControlePNCP) {
+          sendJson(res, 400, { error: 'Informe numeroControlePNCP' });
+          return;
+        }
+
+        const existing = repository.getById(numeroControlePNCP);
+        if (!existing) {
+          sendJson(res, 404, { error: 'Contratação não encontrada' });
+          return;
+        }
+
+        const detalhes = await editalAnalyzer.analyze({
+          numeroControlePNCP: existing.numeroControlePNCP,
+          linkPncp: existing.linkPncp,
+          objetoCompra: existing.objeto,
+        });
+        if (!detalhes) {
+          sendJson(res, 422, { error: 'Não foi possível identificar a compra no PNCP para reanalisar' });
+          return;
+        }
+
+        repository.updateDetalhesEdital(existing.numeroControlePNCP, detalhes);
+        const updated = repository.getById(existing.numeroControlePNCP);
+        sendJson(res, 200, { ok: true, item: updated });
         return;
       }
 

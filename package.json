@@ -12,7 +12,9 @@
     "scan:now": "tsx src/cli/scan-now.ts",
     "scan:now:prod": "node dist/cli/scan-now.js",
     "export:site": "tsx src/cli/export-static.ts",
-    "export:site:prod": "node dist/cli/export-static.js"
+    "export:site:prod": "node dist/cli/export-static.js",
+    "enrich:editais": "tsx src/cli/enrich-editais.ts",
+    "enrich:editais:prod": "node dist/cli/enrich-editais.js"
   },
   "engines": {
     "node": ">=20"
@@ -21,6 +23,7 @@
     "axios": "^1.7.7",
     "dotenv": "^16.4.5",
     "node-cron": "^3.0.3",
+    "pdf-parse": "^1.1.1",
     "zod": "^3.23.8"
   },
   "devDependencies": {
