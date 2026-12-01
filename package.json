@@ -10,7 +10,9 @@
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "scan:now": "tsx src/cli/scan-now.ts",
-    "scan:now:prod": "node dist/cli/scan-now.js"
+    "scan:now:prod": "node dist/cli/scan-now.js",
+    "export:site": "tsx src/cli/export-static.ts",
+    "export:site:prod": "node dist/cli/export-static.js"
   },
   "engines": {
     "node": ">=20"

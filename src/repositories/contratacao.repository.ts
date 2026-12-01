@@ -422,6 +422,11 @@ export class ContratacaoRepository {
   }
 
   close(): void {
+    try {
+      this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+    } catch {
+      // Ignora caso o banco já esteja fechado ou em modo somente leitura.
+    }
     this.db.close();
   }
 }

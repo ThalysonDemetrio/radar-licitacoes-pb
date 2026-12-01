@@ -1178,9 +1178,12 @@
     (function () {
       'use strict';
 
+      const isStaticMode = Boolean(window.__RADAR_STATIC__);
+
       const state = {
         status: null,
         items: [],
+        allStaticItems: [],
         total: 0,
         history: [],
         query: '',
@@ -1193,6 +1196,14 @@
         loadingItems: true,
         itemsError: null
       };
+
+      function normalizeSearchText(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+      }
 
       const el = {
         telegramBadge: document.getElementById('telegramBadge'),
@@ -1349,7 +1360,9 @@
           el.telegramBadge.innerHTML = '<span class="dot"></span> Telegram Ativo';
         } else {
           el.telegramBadge.className = 'badge badge-amber';
-          el.telegramBadge.innerHTML = '<span class="dot"></span> Modo Painel Web (Telegram Desativado)';
+          el.telegramBadge.innerHTML = isStaticMode
+            ? '<span class="dot"></span> GitHub Pages (Telegram Desativado)'
+            : '<span class="dot"></span> Modo Painel Web (Telegram Desativado)';
         }
 
         // UF & Cron
@@ -1377,6 +1390,20 @@
         }
 
         // Scan state & progress
+        if (isStaticMode) {
+          el.scanBanner.classList.remove('active');
+          el.scanBtnIcon.classList.remove('spin');
+          el.scanBtn.disabled = false;
+          if (s.actionsUrl) {
+            el.scanBtn.style.display = '';
+            el.scanBtnLabel.textContent = 'Rodar no GitHub Actions';
+          } else {
+            el.scanBtn.style.display = 'none';
+          }
+          renderKeywords();
+          return;
+        }
+
         const isScanning = Boolean(s.isScanning);
         el.scanBtn.disabled = isScanning;
         if (isScanning) {
@@ -1526,6 +1553,18 @@
             return;
           }
 
+          const emptyActionsUrl = isStaticMode && state.status && state.status.actionsUrl
+            ? state.status.actionsUrl
+            : null;
+          const emptyDesc = isStaticMode
+            ? 'Aguarde a próxima varredura agendada ou dispare o workflow manualmente na aba Actions do GitHub.'
+            : 'Execute uma varredura manual agora para consultar as contratações abertas no PNCP para a Paraíba.';
+          const emptyActionBtn = (!isStaticMode || emptyActionsUrl)
+            ? `<button type="button" class="btn btn-primary" id="emptyScanBtn">${
+                isStaticMode ? 'Abrir GitHub Actions' : 'Executar Varredura Agora'
+              }</button>`
+            : '';
+
           el.opportunitiesContainer.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">
@@ -1535,8 +1574,8 @@
                 </svg>
               </div>
               <h3 class="empty-title">Nenhuma oportunidade de TI registrada ainda</h3>
-              <p class="empty-desc">Execute uma varredura manual agora para consultar as contratações abertas no PNCP para a Paraíba.</p>
-              <button type="button" class="btn btn-primary" id="emptyScanBtn">Executar Varredura Agora</button>
+              <p class="empty-desc">${emptyDesc}</p>
+              ${emptyActionBtn}
             </div>
           `;
           const emptyScanBtn = document.getElementById('emptyScanBtn');
@@ -1795,7 +1834,8 @@
 
       async function loadStatus() {
         try {
-          state.status = await fetchJson('/api/status');
+          const url = isStaticMode ? `./data/status.json?t=${Date.now()}` : '/api/status';
+          state.status = await fetchJson(url);
           renderStatus();
           updatePolling();
           if (state.items.length === 0 && !state.loadingItems) {
@@ -1806,20 +1846,53 @@
         }
       }
 
-      async function loadContratacoes() {
+      async function loadContratacoes(forceReload = false) {
         state.loadingItems = true;
         state.itemsError = null;
         if (state.items.length === 0) renderOpportunities();
 
         try {
-          const params = new URLSearchParams();
-          if (state.query.trim()) params.set('q', state.query.trim());
-          if (state.modalidade) params.set('modalidade', state.modalidade);
-          const qs = params.toString();
-          const url = qs ? `/api/contratacoes?${qs}` : '/api/contratacoes';
-          const data = await fetchJson(url);
-          state.items = Array.isArray(data.items) ? data.items : [];
-          state.total = typeof data.total === 'number' ? data.total : state.items.length;
+          if (isStaticMode) {
+            if (forceReload || state.allStaticItems.length === 0) {
+              const data = await fetchJson(`./data/contratacoes.json?t=${Date.now()}`);
+              state.allStaticItems = Array.isArray(data.items) ? data.items : [];
+            }
+
+            const modFilter = state.modalidade ? Number(state.modalidade) : null;
+            const queryNorm = normalizeSearchText(state.query.trim());
+
+            const filtered = state.allStaticItems.filter((item) => {
+              if (modFilter && Number(item.modalidade) !== modFilter) {
+                return false;
+              }
+              if (queryNorm) {
+                const keywordsText = Array.isArray(item.palavrasChave)
+                  ? item.palavrasChave.join(' ')
+                  : '';
+                const haystack = normalizeSearchText(
+                  [item.objeto, item.orgao, item.municipio, item.cnpj, keywordsText]
+                    .filter(Boolean)
+                    .join(' ')
+                );
+                if (!haystack.includes(queryNorm)) {
+                  return false;
+                }
+              }
+              return true;
+            });
+
+            state.items = filtered;
+            state.total = filtered.length;
+          } else {
+            const params = new URLSearchParams();
+            if (state.query.trim()) params.set('q', state.query.trim());
+            if (state.modalidade) params.set('modalidade', state.modalidade);
+            const qs = params.toString();
+            const url = qs ? `/api/contratacoes?${qs}` : '/api/contratacoes';
+            const data = await fetchJson(url);
+            state.items = Array.isArray(data.items) ? data.items : [];
+            state.total = typeof data.total === 'number' ? data.total : state.items.length;
+          }
         } catch (err) {
           state.itemsError = err.message || 'Erro desconhecido';
         } finally {
@@ -1830,7 +1903,8 @@
 
       async function loadHistorico() {
         try {
-          const data = await fetchJson('/api/historico');
+          const url = isStaticMode ? `./data/historico.json?t=${Date.now()}` : '/api/historico';
+          const data = await fetchJson(url);
           state.history = Array.isArray(data.items) ? data.items : [];
           renderHistory();
         } catch (err) {
@@ -1839,6 +1913,17 @@
       }
 
       async function triggerScan() {
+        if (isStaticMode) {
+          const actionsUrl = state.status && state.status.actionsUrl;
+          if (actionsUrl) {
+            window.open(actionsUrl, '_blank', 'noopener,noreferrer');
+            showToast('Abrindo o GitHub Actions para executar a varredura manualmente.', 'info');
+          } else {
+            showToast('A varredura manual é executada na aba Actions do GitHub.', 'info');
+          }
+          return;
+        }
+
         el.scanBtn.disabled = true;
         try {
           const res = await fetchJson('/api/scan', { method: 'POST' });
@@ -1880,7 +1965,7 @@
         el.scanBtn.addEventListener('click', triggerScan);
 
         el.refreshBtn.addEventListener('click', async () => {
-          await Promise.all([loadStatus(), loadContratacoes(), loadHistorico()]);
+          await Promise.all([loadStatus(), loadContratacoes(true), loadHistorico()]);
           showToast('Painel atualizado.', 'info');
         });
 

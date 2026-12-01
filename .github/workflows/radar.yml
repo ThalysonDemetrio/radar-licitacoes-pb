@@ -1,0 +1,124 @@
+name: Radar Licitações PB
+
+on:
+  schedule:
+    # 08:30 e 14:30 no horário de Recife (UTC-3)
+    - cron: '30 11 * * *'
+    - cron: '30 17 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: radar-licitacoes-pb
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependências e compilar
+        run: |
+          npm ci
+          npm run build
+
+      - name: Restaurar base SQLite da branch radar-state
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code --heads origin radar-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin radar-state
+            if git cat-file -e FETCH_HEAD:radar.db 2>/dev/null; then
+              git show FETCH_HEAD:radar.db > data/radar.db
+              echo "Base radar.db restaurada da branch radar-state."
+            else
+              echo "Arquivo radar.db não encontrado na branch radar-state; iniciando base nova."
+            fi
+          else
+            echo "Branch radar-state ainda não existe; iniciando base nova."
+          fi
+
+      - name: Executar varredura do PNCP
+        id: scan
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PNCP_UF: ${{ vars.PNCP_UF || 'PB' }}
+          PNCP_MODALIDADES: ${{ vars.PNCP_MODALIDADES || '6,8' }}
+          PNCP_DATA_FINAL_DAYS: ${{ vars.PNCP_DATA_FINAL_DAYS || '90' }}
+          TZ: America/Recife
+          DATABASE_PATH: ./data/radar.db
+        run: |
+          set +e
+          npm run scan:now:prod
+          echo "scan_exit=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Exportar painel estático para GitHub Pages
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PNCP_UF: ${{ vars.PNCP_UF || 'PB' }}
+          PNCP_MODALIDADES: ${{ vars.PNCP_MODALIDADES || '6,8' }}
+          TZ: America/Recife
+          DATABASE_PATH: ./data/radar.db
+          STATIC_OUT_DIR: ./site
+        run: npm run export:site:prod
+
+      - name: Salvar base SQLite na branch radar-state
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ ! -f data/radar.db ]; then
+            echo "Arquivo data/radar.db não encontrado; nada para salvar."
+            exit 0
+          fi
+
+          rm -rf /tmp/radar-state
+          mkdir -p /tmp/radar-state
+          cp data/radar.db /tmp/radar-state/radar.db
+
+          cd /tmp/radar-state
+          git init
+          git checkout --orphan radar-state
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add radar.db
+          git commit -m "chore(state): atualiza base radar.db"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/radar-state
+
+      - name: Enviar artefato do GitHub Pages
+        if: always()
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './site'
+
+      - name: Verificar status da varredura
+        if: steps.scan.outputs.scan_exit != '0'
+        run: |
+          echo "A varredura terminou com código ${{ steps.scan.outputs.scan_exit }}."
+          exit "${{ steps.scan.outputs.scan_exit }}"
+
+  deploy-pages:
+    needs: scan
+    if: always() && needs.scan.result != 'cancelled'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
