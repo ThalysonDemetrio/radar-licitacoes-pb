@@ -48,6 +48,11 @@ const schema = z.object({
 
   DATABASE_PATH: z.string().default('./data/radar.db'),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+
+  SITE_URL: z.string().optional().default('https://talinpk.github.io/radar-licitacoes-pb'),
+  GITHUB_REPO_URL: z.string().optional().default('https://github.com/talinpk/radar-licitacoes-pb'),
+  AUTHOR_LINKEDIN_URL: z.string().optional().default(''),
+  CORS_ALLOWED_ORIGINS: z.string().optional().default(''),
 });
 
 const parsed = schema.safeParse(process.env);

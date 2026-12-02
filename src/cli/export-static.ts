@@ -6,6 +6,12 @@ import { ContratacaoRepository } from '../repositories/contratacao.repository';
 import { TelegramService } from '../services/telegram.service';
 import { logger } from '../utils/logger';
 import { describeError } from '../utils/retry';
+import {
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+  normalizeBaseUrl,
+} from '../utils/site-meta';
 
 /**
  * Exporta o painel web como site estático (HTML + JSON) para publicação no GitHub Pages.
@@ -26,10 +32,22 @@ async function main(): Promise<void> {
     const history = repository.listScanHistory(25);
 
     const githubRepository = process.env.GITHUB_REPOSITORY?.trim();
-    const githubServerUrl = process.env.GITHUB_SERVER_URL?.trim() || 'https://github.com';
-    const actionsUrl = githubRepository
-      ? `${githubServerUrl}/${githubRepository}/actions/workflows/radar.yml`
-      : null;
+    const githubServerUrl = normalizeBaseUrl(process.env.GITHUB_SERVER_URL?.trim() || 'https://github.com');
+    const repoUrl = githubRepository
+      ? `${githubServerUrl}/${githubRepository}`
+      : normalizeBaseUrl(config.GITHUB_REPO_URL);
+    const actionsUrl = `${repoUrl}/actions/workflows/radar.yml`;
+
+    let siteUrl = normalizeBaseUrl(config.SITE_URL);
+    if (githubRepository && githubRepository.includes('/')) {
+      const [owner, repo] = githubRepository.split('/');
+      if (owner && repo) {
+        siteUrl = `https://${owner}.github.io/${repo}`;
+      }
+    }
+
+    const generatedAt = new Date().toISOString();
+    const authorLinkedInUrl = config.AUTHOR_LINKEDIN_URL.trim() || null;
 
     const dashboardSrcPath = path.resolve(process.cwd(), 'src', 'web', 'dashboard.html');
     const dashboardHtml = fs.readFileSync(dashboardSrcPath, 'utf-8');
@@ -45,14 +63,30 @@ async function main(): Promise<void> {
     fs.mkdirSync(dataDir, { recursive: true });
     fs.writeFileSync(path.join(outDir, '.nojekyll'), '', 'utf-8');
     fs.writeFileSync(path.join(outDir, 'index.html'), staticHtml, 'utf-8');
+    fs.writeFileSync(path.join(outDir, 'robots.txt'), buildRobotsTxt(siteUrl), 'utf-8');
+    fs.writeFileSync(path.join(outDir, 'sitemap.xml'), buildSitemapXml(siteUrl, generatedAt), 'utf-8');
+    fs.writeFileSync(
+      path.join(outDir, 'llms.txt'),
+      buildLlmsTxt({
+        siteUrl,
+        repoUrl,
+        actionsUrl,
+        totalOportunidades: summaryStats.totalOportunidades,
+        totalExclusivaMeEpp: summaryStats.totalExclusivaMeEpp,
+        generatedAt,
+      }),
+      'utf-8',
+    );
 
     fs.writeFileSync(
       path.join(dataDir, 'status.json'),
       JSON.stringify(
         {
           staticMode: true,
-          generatedAt: new Date().toISOString(),
+          generatedAt,
+          repoUrl,
           actionsUrl,
+          authorLinkedInUrl,
           telegramConfigured: telegram.isConfigured(),
           uf: config.PNCP_UF,
           modalidades: config.PNCP_MODALIDADES,

@@ -11,6 +11,49 @@ import type { ScannerService } from '../services/scanner.service';
 import type { TelegramService } from '../services/telegram.service';
 import { logger } from '../utils/logger';
 import { describeError } from '../utils/retry';
+import {
+  buildLlmsTxt,
+  buildRobotsTxt,
+  buildSitemapXml,
+  normalizeBaseUrl,
+} from '../utils/site-meta';
+
+function buildAllowedOrigins(port: number): Set<string> {
+  const origins = new Set<string>([
+    `http://localhost:${port}`,
+    `http://127.0.0.1:${port}`,
+  ]);
+  const extra = config.CORS_ALLOWED_ORIGINS
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  for (const origin of extra) {
+    origins.add(origin);
+  }
+  return origins;
+}
+
+function applySecurityAndCorsHeaders(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  allowedOrigins: Set<string>,
+): boolean {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+  const requestOrigin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+  if (!requestOrigin) return true;
+
+  if (allowedOrigins.has(requestOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    return true;
+  }
+
+  return false;
+}
 
 function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -113,12 +156,23 @@ export async function startWebServer(
 ): Promise<WebServerHandle> {
   const port = await findAvailablePort(preferredPort);
   const dashboardPath = resolveDashboardPath();
+  const allowedOrigins = buildAllowedOrigins(port);
+  const repoUrl = normalizeBaseUrl(config.GITHUB_REPO_URL);
+  const actionsUrl = `${repoUrl}/actions/workflows/radar.yml`;
+  const authorLinkedInUrl = config.AUTHOR_LINKEDIN_URL.trim() || null;
 
   const server = http.createServer(async (req, res) => {
     const method = req.method ?? 'GET';
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+    const originAllowed = applySecurityAndCorsHeaders(req, res, allowedOrigins);
 
     try {
+      if (method === 'OPTIONS') {
+        res.writeHead(originAllowed ? 204 : 403);
+        res.end();
+        return;
+      }
+
       if (method === 'GET' && url.pathname === '/') {
         const html = fs.readFileSync(dashboardPath, 'utf-8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -126,8 +180,41 @@ export async function startWebServer(
         return;
       }
 
+      if (method === 'GET' && url.pathname === '/robots.txt') {
+        const localBase = `http://localhost:${port}`;
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end(buildRobotsTxt(localBase));
+        return;
+      }
+
+      if (method === 'GET' && url.pathname === '/sitemap.xml') {
+        const localBase = `http://localhost:${port}`;
+        res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+        res.end(buildSitemapXml(localBase, new Date().toISOString()));
+        return;
+      }
+
+      if (method === 'GET' && url.pathname === '/llms.txt') {
+        const stats = repository.getSummaryStats();
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end(
+          buildLlmsTxt({
+            siteUrl: `http://localhost:${port}`,
+            repoUrl,
+            actionsUrl,
+            totalOportunidades: stats.totalOportunidades,
+            totalExclusivaMeEpp: stats.totalExclusivaMeEpp,
+            generatedAt: new Date().toISOString(),
+          }),
+        );
+        return;
+      }
+
       if (method === 'GET' && url.pathname === '/api/status') {
         sendJson(res, 200, {
+          repoUrl,
+          actionsUrl,
+          authorLinkedInUrl,
           telegramConfigured: telegram.isConfigured(),
           uf: config.PNCP_UF,
           modalidades: config.PNCP_MODALIDADES,
