@@ -72,6 +72,8 @@ export interface SummaryStats {
   totalExclusivaMeEpp: number;
   totalCotaMeEpp: number;
   totalAnalisadasEdital: number;
+  novasUltimas24h: number;
+  novasUltimos7Dias: number;
   valorTotalAcumulado: number;
   ultimaVarredura: ScanHistoryRecord | null;
 }
@@ -471,6 +473,8 @@ export class ContratacaoRepository {
            SUM(CASE WHEN exclusivo_me_epp = 1 THEN 1 ELSE 0 END) AS exclusivas_me_epp,
            SUM(CASE WHEN porte_codigo = 'COTA_RESERVADA_ME_EPP' THEN 1 ELSE 0 END) AS cotas_me_epp,
            SUM(CASE WHEN detalhes_edital IS NOT NULL THEN 1 ELSE 0 END) AS analisadas_edital,
+           SUM(CASE WHEN datetime(notificada_em) >= datetime('now', '-1 day') THEN 1 ELSE 0 END) AS novas_24h,
+           SUM(CASE WHEN datetime(notificada_em) >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS novas_7d,
            COALESCE(SUM(COALESCE(valor_estimado, 0)), 0) AS valor_total
          FROM contratacoes_notificadas`,
       )
@@ -481,6 +485,8 @@ export class ContratacaoRepository {
       exclusivas_me_epp: number | null;
       cotas_me_epp: number | null;
       analisadas_edital: number | null;
+      novas_24h: number | null;
+      novas_7d: number | null;
       valor_total: number | null;
     };
 
@@ -493,6 +499,8 @@ export class ContratacaoRepository {
       totalExclusivaMeEpp: agg.exclusivas_me_epp ?? 0,
       totalCotaMeEpp: agg.cotas_me_epp ?? 0,
       totalAnalisadasEdital: agg.analisadas_edital ?? 0,
+      novasUltimas24h: agg.novas_24h ?? 0,
+      novasUltimos7Dias: agg.novas_7d ?? 0,
       valorTotalAcumulado: agg.valor_total ?? 0,
       ultimaVarredura: history[0] ?? null,
     };

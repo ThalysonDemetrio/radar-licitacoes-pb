@@ -1,1490 +1,1311 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Radar Licitações PB — TI</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#EEE6D3" />
+  <title>Radar Licitações TI — Brasil</title>
+  <meta name="description" content="Monitoramento contínuo de contratações públicas de Tecnologia da Informação no Brasil, com leitura automática dos editais em PDF para MEI, ME e EPP." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('radar_theme_contrast');
+        if (saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (_) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg-base: #070b14;
-      --bg-surface: #0f172a;
-      --bg-card: #131c31;
-      --bg-card-hover: #18233d;
-      --bg-input: #0b1222;
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text-primary: #f1f5f9;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-      --emerald: #10b981;
-      --emerald-bright: #34d399;
-      --emerald-bg: rgba(16, 185, 129, 0.12);
-      --emerald-border: rgba(16, 185, 129, 0.32);
-      --cyan: #06b6d4;
-      --cyan-bright: #22d3ee;
-      --cyan-bg: rgba(6, 182, 212, 0.12);
-      --cyan-border: rgba(6, 182, 212, 0.32);
-      --amber: #f59e0b;
-      --amber-bright: #fbbf24;
-      --amber-bg: rgba(245, 158, 11, 0.12);
-      --amber-border: rgba(245, 158, 11, 0.32);
-      --rose: #f43f5e;
-      --rose-bright: #fb7185;
-      --rose-bg: rgba(244, 63, 94, 0.12);
-      --rose-border: rgba(244, 63, 94, 0.3);
-      --shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --paper: #EEE6D3;
+      --paper-2: #E4DAC3;
+      --paper-3: #D8CCB0;
+      --paper-sheet: #F7F2E6;
+      --paper-board: #F4EEDF;
+      --paper-input: #FBF8F0;
+      --ink: #1D1915;
+      --ink-2: #3B342C;
+      --ink-3: #6A5F51;
+      --rule: #BFB193;
+      --red: #A3281D;
+      --red-dk: #7E1D14;
+      --brass: #9C7A34;
+      --green: #3F6B2E;
+      --oil: #2A241E;
+
+      --display: "Archivo", "Arial Narrow", sans-serif;
+      --serif: "Source Serif 4", Georgia, serif;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --wrap: 1240px;
+      --gut: clamp(1.1rem, 3.6vw, 2.4rem);
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
+    html[data-theme="dark"] {
+      --paper: #1D1915;
+      --paper-2: #25201B;
+      --paper-3: #120F0C;
+      --paper-sheet: #26211B;
+      --paper-board: #231E19;
+      --paper-input: #181411;
+      --ink: #EEE6D3;
+      --ink-2: #CFC4AC;
+      --ink-3: #A99C82;
+      --rule: #4A4035;
+      --red: #D95347;
+      --red-dk: #B53D32;
+      --brass: #E0A25A;
+      --green: #7AB862;
+      --oil: #14110E;
     }
 
+    * { box-sizing: border-box; }
     html {
-      color-scheme: dark;
+      color-scheme: light;
       scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (pointer: fine) {
+      html { overscroll-behavior: none; }
     }
 
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: var(--font-sans);
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(6, 182, 212, 0.12), transparent),
-        radial-gradient(ellipse 70% 45% at 85% -10%, rgba(16, 185, 129, 0.1), transparent);
-      color: var(--text-primary);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      font-optical-sizing: auto;
     }
 
     button, input, select {
       font-family: inherit;
+      touch-action: manipulation;
     }
 
-    .container {
-      width: 100%;
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 20px 20px 56px;
+    a { color: inherit; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
+    .mono { font-family: var(--mono); }
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+    }
+    .skip:focus {
+      left: 1rem;
+      top: 1rem;
+      background: var(--ink);
+      color: var(--paper);
+      padding: .5rem 1rem;
+      z-index: 100;
+      font-family: var(--mono);
+      font-size: .82rem;
     }
 
-    /* Header */
-    .header {
+    :focus-visible {
+      outline: 2px solid var(--red);
+      outline-offset: 3px;
+    }
+
+    /* ---------- status strip ---------- */
+    .strip {
+      background: #1D1915;
+      color: #CFC4AC;
+      font-family: var(--mono);
+      font-size: .78rem;
+      letter-spacing: .02em;
+    }
+    .strip .wrap {
       display: flex;
+      gap: .6rem 1.5rem;
+      align-items: center;
+      min-height: 36px;
+      padding-top: .35rem;
+      padding-bottom: .35rem;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 24px;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-card);
-      margin-bottom: 20px;
     }
-
-    .brand {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .brand-icon {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.22));
-      border: 1px solid var(--cyan-border);
-      color: var(--cyan-bright);
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: clamp(1.2rem, 2.2vw, 1.55rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-    }
-
-    .header-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.75);
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .badge-emerald {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
-    }
-
-    .badge-cyan {
-      background: var(--cyan-bg);
-      border-color: var(--cyan-border);
-      color: var(--cyan-bright);
-    }
-
-    .badge-amber {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      color: var(--amber-bright);
-    }
-
-    .badge-rose {
-      background: var(--rose-bg);
-      border-color: var(--rose-border);
-      color: var(--rose-bright);
-    }
-
-    .dot {
+    .strip b { color: #EEE6D3; font-weight: 500; }
+    .strip .dot {
+      display: inline-block;
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
+      background: #6FA35A;
+      margin-right: .45rem;
+      vertical-align: 1px;
+    }
+    .strip .dot.off { background: #E0A25A; }
+    .strip .push {
+      margin-left: auto;
+      display: flex;
+      gap: 1.1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .strip a { color: #EEE6D3; text-decoration: none; }
+    @media (hover: hover) {
+      .strip a:hover { text-decoration: underline; }
     }
 
-    .dot-pulse {
-      animation: pulse 1.6s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .spin {
-      animation: spin 0.9s linear infinite;
-    }
-
-    .header-actions {
+    /* ---------- masthead ---------- */
+    .mast { border-bottom: 3px double var(--ink); }
+    .mast .wrap {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 1.5rem;
+      padding-top: 1rem;
+      padding-bottom: 1rem;
       flex-wrap: wrap;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      text-decoration: none;
+    }
+    .logo svg { flex: none; }
+    .logo span {
+      font-family: var(--display);
+      font-stretch: 75%;
+      font-weight: 850;
+      font-size: 1.65rem;
+      letter-spacing: -.01em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+    .logo em { font-style: normal; color: var(--red); }
+
+    .nav {
+      display: flex;
+      gap: 1.15rem;
+      margin-left: auto;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav a.nav-link {
+      font-family: var(--display);
+      font-stretch: 85%;
+      font-weight: 600;
+      font-size: .9rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      text-decoration: none;
+      color: var(--ink-2);
+    }
+    @media (hover: hover) {
+      .nav a.nav-link:hover { color: var(--red); }
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--emerald), #059669);
-      color: #03130e;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--emerald-bright), var(--emerald));
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: rgba(30, 41, 59, 0.85);
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-    }
-
-    .btn-secondary:hover:not(:disabled) {
-      background: rgba(51, 65, 85, 0.85);
-      border-color: var(--cyan-border);
-      color: var(--cyan-bright);
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.8rem;
-    }
-
-    /* Progress Banner */
-    .scan-banner {
-      display: none;
-      margin-bottom: 20px;
-      padding: 16px 20px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(90deg, rgba(6, 182, 212, 0.12), rgba(16, 185, 129, 0.12));
-      border: 1px solid var(--cyan-border);
-      box-shadow: var(--shadow-card);
-    }
-
-    .scan-banner.active {
-      display: block;
-    }
-
-    .scan-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .scan-banner-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--cyan-bright);
-    }
-
-    .scan-metrics {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-    }
-
-    .scan-metric {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(11, 18, 34, 0.72);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .scan-metric-label {
-      font-size: 0.72rem;
+      gap: .5rem;
+      font-family: var(--display);
+      font-stretch: 85%;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
+      letter-spacing: .06em;
+      font-size: .86rem;
+      text-decoration: none;
+      padding: .58rem 1rem;
+      border: 2px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 100ms var(--ease-out);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    @media (hover: hover) {
+      .btn:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: #FBF3E6; }
+    }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    @media (hover: hover) {
+      .btn.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    }
+    .btn.red { background: var(--red); border-color: var(--red); color: #FBF3E6; }
+    @media (hover: hover) {
+      .btn.red:hover:not(:disabled) { background: var(--red-dk); border-color: var(--red-dk); }
+    }
+    .btn.sm { padding: .38rem .72rem; font-size: .76rem; border-width: 1px; }
+
+    /* ---------- hero + technical sheet ---------- */
+    .hero { padding: clamp(2rem, 4.5vw, 3.25rem) 0 clamp(2.25rem, 4.5vw, 3.5rem); }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(1.75rem, 4vw, 3.5rem);
+      align-items: start;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .11em;
+      color: var(--red);
+      margin: 0 0 1rem;
+      display: flex;
+      gap: .7rem;
+      align-items: center;
+    }
+    .kicker::before {
+      content: "";
+      width: 26px;
+      height: 2px;
+      background: var(--red);
+      flex: none;
+    }
+    h1 {
+      font-family: var(--display);
+      font-stretch: 68%;
+      font-weight: 850;
+      text-transform: uppercase;
+      font-size: clamp(2.6rem, 6vw, 4.6rem);
+      line-height: .9;
+      letter-spacing: -.01em;
+      margin: 0;
+      text-wrap: balance;
+    }
+    h1 .thin { font-weight: 400; color: var(--ink-3); }
+    .lede {
+      font-size: clamp(1.04rem, 1.35vw, 1.18rem);
+      line-height: 1.55;
+      max-width: 40rem;
+      margin: 1.25rem 0 1.4rem;
+      color: var(--ink-2);
+    }
+    .cta-row { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+    .cta-note {
+      font-family: var(--mono);
+      font-size: .78rem;
+      color: var(--ink-3);
+      margin-top: .95rem;
+      line-height: 1.5;
+      max-width: 46rem;
+    }
+    .cta-note a { color: var(--ink); font-weight: 500; }
+    .cta-note code {
+      font-family: var(--mono);
+      font-size: .74rem;
+      background: var(--paper-2);
+      padding: .05rem .3rem;
+      border: 1px solid var(--rule);
     }
 
-    .scan-metric-value {
-      margin-top: 2px;
-      font-size: 1rem;
-      font-weight: 700;
+    /* Technical Sheet */
+    .sheet {
+      background: var(--paper-sheet);
+      border: 1px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--paper-3);
+      padding: 1.25rem 1.35rem 1.15rem;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: .5rem;
+      margin-bottom: .25rem;
+    }
+    .sheet-head h3 {
+      font-family: var(--display);
+      font-stretch: 75%;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 1.25rem;
+      margin: 0;
+    }
+    .sheet-head span {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--ink-3);
+    }
+    .sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: .8rem;
+    }
+    .sheet td {
+      padding: .5rem .4rem .5rem 0;
+      border-bottom: 1px dotted var(--rule);
       font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
+    }
+    .sheet td:first-child { color: var(--ink-3); font-weight: 500; }
+    .sheet td:last-child { text-align: right; font-weight: 600; color: var(--ink); }
+    .sheet tr:last-child td { border-bottom: 0; }
+    .sheet td.highlight { color: var(--green); }
+    .sheet td.warn { color: var(--red); }
+    .sheet-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: .75rem;
+      padding-top: .55rem;
+      border-top: 1px solid var(--rule);
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--ink-3);
+      flex-wrap: wrap;
     }
 
-    .progress-bar-track {
-      margin-top: 12px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.15);
-      overflow: hidden;
+    /* Progress bar inside sheet when scanning */
+    .scan-progress-box {
+      display: none;
+      margin-top: .85rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--ink);
+    }
+    .scan-progress-box.active { display: block; }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: .74rem;
+      color: var(--ink-2);
+      margin-bottom: .35rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar {
+      height: 10px;
+      border: 1px solid var(--ink);
+      background: var(--paper);
       position: relative;
+      overflow: hidden;
     }
-
-    .progress-bar-indeterminate {
+    .bar i {
       position: absolute;
-      inset: 0;
-      width: 38%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--cyan), var(--emerald));
-      animation: indeterminate 1.5s ease-in-out infinite;
+      inset: 0 auto 0 0;
+      width: 42%;
+      background: repeating-linear-gradient(135deg, var(--ink) 0 4px, var(--ink-2) 4px 8px);
+      animation: bar-slide 1.5s ease-in-out infinite;
     }
-
-    @keyframes indeterminate {
+    @keyframes bar-slide {
       0% { transform: translateX(-100%); }
-      100% { transform: translateX(300%); }
+      100% { transform: translateX(250%); }
     }
 
-    /* Toast / Alert */
-    .toast-area {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 380px;
-      pointer-events: none;
+    /* ---------- ledger numbers ---------- */
+    .ledger {
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper-2);
     }
-
-    .toast {
-      pointer-events: auto;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      color: var(--text-primary);
-      font-size: 0.85rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .toast-success { border-color: var(--emerald-border); }
-    .toast-info { border-color: var(--cyan-border); }
-    .toast-error { border-color: var(--rose-border); }
-
-    /* KPI Cards */
-    .kpi-grid {
+    .ledger .wrap {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-
-    @media (max-width: 1180px) {
-      .kpi-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+    .ledger > .wrap > div {
+      padding: 1.15rem 1.2rem;
+      border-left: 1px solid var(--rule);
+      min-width: 0;
     }
-
-    @media (max-width: 720px) {
-      .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 480px) {
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      box-shadow: var(--shadow-card);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-
-    .kpi-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      background: rgba(148, 163, 184, 0.1);
-      color: var(--cyan-bright);
-      flex-shrink: 0;
-    }
-
-    .kpi-icon.emerald {
-      background: var(--emerald-bg);
-      color: var(--emerald-bright);
-    }
-
-    .kpi-value {
-      font-size: clamp(1.25rem, 2vw, 1.55rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .ledger > .wrap > div:first-child { border-left: 0; padding-left: 0; }
+    .ledger b {
+      display: block;
+      font-family: var(--display);
+      font-stretch: 70%;
+      font-weight: 800;
+      font-size: clamp(1.65rem, 2.8vw, 2.2rem);
+      line-height: 1.05;
       font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
       word-break: break-word;
     }
-
-    .kpi-sub {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Tabs */
-    .tabs-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 18px;
-      padding-bottom: 2px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      color: var(--text-secondary);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tab-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .tab-btn.active {
-      color: var(--cyan-bright);
-      border-bottom-color: var(--cyan-bright);
-    }
-
-    .tab-count {
-      padding: 1px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-variant-numeric: tabular-nums;
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-secondary);
-    }
-
-    .tab-btn.active .tab-count {
-      background: var(--cyan-bg);
-      color: var(--cyan-bright);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
+    .ledger span {
       display: block;
+      margin-top: .25rem;
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Filter Bar */
+    /* ---------- section heads ---------- */
+    section.band { padding: clamp(2.5rem, 5vw, 4rem) 0; }
+    .sh {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.5rem 2rem;
+      align-items: end;
+      margin-bottom: 1.65rem;
+    }
+    .num {
+      font-family: var(--mono);
+      font-size: .78rem;
+      color: var(--red);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin: 0 0 .45rem;
+    }
+    h2 {
+      font-family: var(--display);
+      font-stretch: 72%;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: .95;
+      margin: 0;
+      letter-spacing: -.005em;
+      text-wrap: balance;
+    }
+    .sh p { margin: 0; color: var(--ink-2); max-width: 36rem; }
+
+    /* ---------- filters ---------- */
     .filter-bar {
       display: grid;
       grid-template-columns: minmax(220px, 1.5fr) auto minmax(185px, auto) minmax(185px, auto);
-      gap: 12px;
+      gap: .6rem;
       align-items: center;
-      padding: 14px 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      margin-bottom: 16px;
+      margin-bottom: .9rem;
     }
-
-    @media (max-width: 1080px) {
-      .filter-bar {
-        grid-template-columns: 1fr 1fr;
-      }
-      .filter-bar .search-wrap {
-        grid-column: 1 / -1;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .filter-bar {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .search-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: flex;
-    }
-
+    .search-wrap { position: relative; min-width: 0; }
     .input-field, .select-field {
       width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      color: var(--text-primary);
-      font-size: 0.88rem;
-      padding: 10px 12px;
-      outline: none;
-      transition: border-color 0.15s ease;
+      min-height: 38px;
+      font-family: var(--mono);
+      font-size: .82rem;
+      padding: .48rem .72rem;
+      background: var(--paper-input);
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      color: var(--ink);
     }
-
-    .search-wrap .input-field {
-      padding-left: 38px;
-      padding-right: 34px;
-    }
-
-    .input-field:focus, .select-field:focus {
-      border-color: var(--cyan);
-    }
-
+    .search-wrap .input-field { padding-right: 2rem; }
     .clear-search {
       position: absolute;
-      right: 8px;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
       width: 24px;
       height: 24px;
-      border-radius: 6px;
-      border: none;
+      border: 0;
       background: transparent;
-      color: var(--text-muted);
+      color: var(--ink-3);
+      font-family: var(--mono);
+      font-weight: 600;
       cursor: pointer;
       display: none;
       place-items: center;
     }
-
-    .clear-search.visible {
-      display: grid;
-    }
-
-    .clear-search:hover {
-      background: rgba(148, 163, 184, 0.14);
-      color: var(--text-primary);
-    }
+    .clear-search.visible { display: grid; }
 
     .segmented {
       display: inline-flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 4px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
+      border: 1px solid var(--ink);
+      background: var(--paper-input);
     }
-
     .seg-btn {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: none;
+      padding: .48rem .78rem;
+      min-height: 36px;
+      border: 0;
+      border-right: 1px solid var(--rule);
       background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .seg-btn:hover {
-      color: var(--text-primary);
-    }
-
-    .seg-btn.active {
-      background: var(--cyan-bg);
-      color: var(--cyan-bright);
-      box-shadow: inset 0 0 0 1px var(--cyan-border);
-    }
-
-    .results-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-    }
-
-    /* Opportunity Cards */
-    .cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .opp-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
-      transition: border-color 0.18s ease, background-color 0.18s ease;
-    }
-
-    .opp-card:hover {
-      border-color: var(--border-strong);
-      background: var(--bg-card-hover);
-    }
-
-    .opp-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .opp-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .opp-pncp {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      background: rgba(11, 18, 34, 0.7);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .opp-org {
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0 0 4px;
-    }
-
-    .opp-location {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
-
-    .opp-location-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .opp-object {
-      margin: 0 0 14px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: rgba(11, 18, 34, 0.55);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.91rem;
-      color: #e2e8f0;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .opp-details {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .opp-detail {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .opp-detail-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    .opp-detail-value {
-      font-size: 0.92rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .opp-detail-value.money {
-      color: var(--emerald-bright);
-    }
-
-    .opp-detail-value.urgent {
-      color: var(--amber-bright);
-    }
-
-    .opp-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    .tags-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-size: 0.75rem;
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: .78rem;
       font-weight: 500;
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.24);
-      color: var(--cyan-bright);
-    }
-
-    .tag-include {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
-      cursor: pointer;
-    }
-
-    .tag-include:hover {
-      background: rgba(16, 185, 129, 0.22);
-    }
-
-    .tag-exclude {
-      background: var(--rose-bg);
-      border-color: var(--rose-border);
-      color: var(--rose-bright);
-    }
-
-    .opp-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Edital Requirements & Porte Summary */
-    .edital-summary-box {
-      margin: 0 0 14px;
-      padding: 14px 16px;
-      border-radius: var(--radius-sm);
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .edital-summary-box.porte-exclusiva {
-      border-color: var(--emerald-border);
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(15, 23, 42, 0.78));
-    }
-
-    .edital-summary-box.porte-cota {
-      border-color: var(--amber-border);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(15, 23, 42, 0.78));
-    }
-
-    .edital-summary-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .edital-summary-title {
-      font-size: 0.78rem;
-      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-    }
-
-    .porte-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .porte-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.8);
-      color: var(--text-secondary);
-    }
-
-    .porte-pill.sim {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
-    }
-
-    .porte-pill.nao {
-      background: var(--rose-bg);
-      border-color: var(--rose-border);
-      color: var(--rose-bright);
-    }
-
-    .porte-pill.indefinido {
-      background: rgba(148, 163, 184, 0.12);
-      border-color: var(--border-subtle);
-      color: var(--text-secondary);
-    }
-
-    .edital-porte-obs {
-      margin: 0 0 10px;
-      font-size: 0.85rem;
-      color: var(--text-primary);
-      line-height: 1.45;
-    }
-
-    .req-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .req-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.65);
-      color: var(--text-secondary);
-    }
-
-    .req-chip.exigido {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      color: var(--amber-bright);
-    }
-
-    .req-chip.permitido {
-      background: var(--emerald-bg);
-      border-color: var(--emerald-border);
-      color: var(--emerald-bright);
-    }
-
-    .req-chip.vedado {
-      background: var(--rose-bg);
-      border-color: var(--rose-border);
-      color: var(--rose-bright);
-    }
-
-    .req-chip.facultativo {
-      background: var(--cyan-bg);
-      border-color: var(--cyan-border);
-      color: var(--cyan-bright);
-    }
-
-    .edital-warning {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      color: var(--amber-bright);
-    }
-
-    /* Expandable Full Details */
-    .edital-details {
-      margin: 0 0 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-      background: rgba(11, 18, 34, 0.55);
-      overflow: hidden;
-    }
-
-    .edital-details summary {
-      padding: 10px 14px;
+      letter-spacing: .04em;
       cursor: pointer;
-      font-size: 0.84rem;
+    }
+    .seg-btn:last-child { border-right: 0; }
+    .seg-btn.active { background: var(--ink); color: var(--paper); }
+
+    /* ---------- thread board ---------- */
+    .board { border: 1px solid var(--ink); background: var(--paper-board); }
+    .board-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 9.5rem 10.5rem;
+      gap: 1rem;
+      align-items: center;
+      padding: .78rem 1.2rem;
+      background: #1D1915;
+      color: #D6CBB2;
+      font-family: var(--mono);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .board-head span:not(:first-child) { text-align: right; }
+
+    .thread-item { border-top: 1px solid var(--rule); }
+    .thread-item:first-child { border-top: 0; }
+
+    .thread-main-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 9.5rem 10.5rem;
+      gap: 1rem;
+      align-items: start;
+      padding: 1.05rem 1.2rem;
+      transition: background-color 120ms var(--ease-out);
+    }
+    @media (hover: hover) {
+      .thread-item:hover .thread-main-row { background: var(--paper-2); }
+    }
+
+    .t-main { display: flex; gap: .9rem; align-items: flex-start; min-width: 0; }
+    .t-marque {
+      flex: none;
+      width: 2.65rem;
+      text-align: center;
+      padding: .25rem 0;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      font-family: var(--display);
+      font-stretch: 70%;
+      font-weight: 800;
+      font-size: .82rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-top: .15rem;
+    }
+    .t-marque.pe { border-color: var(--ink); }
+    .t-marque.de { border-color: var(--green); color: var(--green); }
+
+    .t-content { min-width: 0; flex: 1; }
+    .t-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 1.06rem;
+      line-height: 1.35;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .t-flags {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-left: .4rem;
+      vertical-align: 1px;
+    }
+    .t-flag {
+      font-family: var(--mono);
+      font-size: .66rem;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: .05rem .38rem;
+      border: 1px solid currentColor;
       font-weight: 600;
-      color: var(--cyan-bright);
+    }
+    .t-flag.exclusiva { color: var(--green); }
+    .t-flag.cota { color: var(--brass); }
+    .t-flag.preferencia { color: var(--ink-2); }
+    .t-flag.vedado { color: var(--red); }
+    .t-flag.srp { color: var(--ink-3); }
+
+    .t-meta {
+      font-family: var(--mono);
+      font-size: .74rem;
+      color: var(--ink-3);
+      display: block;
+      margin-top: .25rem;
+    }
+
+    .t-object {
+      margin: .6rem 0 .7rem;
+      max-width: 68ch;
+      font-size: .96rem;
+      line-height: 1.5;
+      color: var(--ink-2);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .t-porte-strip {
+      padding: .55rem .75rem;
+      border-left: 3px solid var(--ink-3);
+      background: var(--paper);
+      font-size: .88rem;
+      margin-bottom: .65rem;
+    }
+    .t-porte-strip.exclusiva { border-left-color: var(--green); }
+    .t-porte-strip.cota { border-left-color: var(--brass); }
+
+    .t-porte-head {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .35rem .9rem;
+      font-family: var(--mono);
+      font-size: .74rem;
+      margin-bottom: .25rem;
+    }
+    .t-porte-pills { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .t-porte-pills .sim { color: var(--green); font-weight: 600; }
+    .t-porte-pills .nao { color: var(--red); font-weight: 600; }
+
+    .t-reqs-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .45rem;
+    }
+    .req-chip {
+      font-family: var(--mono);
+      font-size: .7rem;
+      padding: .08rem .4rem;
+      border: 1px solid var(--rule);
+      background: var(--paper-sheet);
+      color: var(--ink-2);
+    }
+    .req-chip.exigido { border-color: var(--brass); color: var(--ink); }
+    .req-chip.vedado { border-color: var(--red); color: var(--red); }
+    .req-chip.permitido { border-color: var(--green); color: var(--green); }
+
+    .t-n {
+      font-family: var(--mono);
+      font-size: .9rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-n b { display: block; font-weight: 600; color: var(--ink); }
+    .t-n small { display: block; font-size: .72rem; color: var(--ink-3); margin-top: .15rem; }
+
+    .t-last {
+      font-family: var(--mono);
+      font-size: .76rem;
+      color: var(--ink-3);
+      text-align: right;
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .t-last b { color: var(--ink); font-weight: 600; display: block; }
+    .t-last b.urgent { color: var(--red); }
+
+    .t-actions-row {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: .6rem 1rem;
+      padding: .55rem 1.2rem .85rem 4.75rem;
+      font-family: var(--mono);
+      font-size: .74rem;
+    }
+    .t-links { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+
+    .copy-pncp {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--ink-3);
+      background: transparent;
+      border: 1px solid var(--rule);
+      padding: .2rem .45rem;
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .copy-pncp:hover { border-color: var(--ink); color: var(--ink); }
+    }
+
+    /* Expandable Edital Dossier */
+    .edital-details {
+      margin: 0 1.2rem 1rem 4.75rem;
+      border: 1px solid var(--ink);
+      background: var(--paper-sheet);
+    }
+    .edital-details summary {
+      padding: .55rem .85rem;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: .77rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
       list-style: none;
       user-select: none;
     }
-
-    .edital-details summary::-webkit-details-marker {
-      display: none;
+    .edital-details summary::-webkit-details-marker { display: none; }
+    @media (hover: hover) {
+      .edital-details summary:hover { background: var(--paper-2); }
     }
-
-    .edital-details summary:hover {
-      background: rgba(6, 182, 212, 0.08);
-    }
-
     .edital-details-body {
-      padding: 14px 16px 16px;
-      border-top: 1px solid var(--border-subtle);
+      padding: 1rem;
+      border-top: 1px solid var(--ink);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 1.15rem;
     }
-
-    .edital-section-title {
-      margin: 0 0 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
+    .subhead-mono {
+      font-family: var(--mono);
+      font-size: .72rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
+      letter-spacing: .08em;
+      color: var(--red);
+      margin: 0 0 .5rem;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .req-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .req-item {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .req-item-head {
-      display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    .req-detail-item {
+      padding: .65rem .8rem;
+      border-top: 1px solid var(--rule);
+      background: var(--paper);
+    }
+    .req-detail-item:first-child { border-top: 0; }
+    .req-detail-head {
+      display: flex;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .req-item-title {
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .req-item-meta {
-      display: flex;
+      gap: .5rem;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
+      font-size: .92rem;
+      margin-bottom: .2rem;
     }
-
-    .req-item-desc {
-      margin: 0;
-      font-size: 0.83rem;
-      color: var(--text-secondary);
-      line-height: 1.45;
+    .req-detail-meta {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--ink-3);
     }
-
     .req-quote {
-      margin: 8px 0 0;
-      padding: 8px 10px;
-      border-left: 3px solid var(--cyan-border);
-      background: rgba(7, 11, 20, 0.65);
-      border-radius: 0 6px 6px 0;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      word-break: break-word;
+      margin: .45rem 0 0;
+      font-style: italic;
+      color: var(--ink-2);
+      font-size: .88rem;
+      border-left: 3px solid var(--red);
+      padding-left: .75rem;
+      overflow-wrap: anywhere;
     }
-
-    .pncp-meta-grid {
+    .meta-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border-subtle);
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: .6rem 1rem;
+      padding: .7rem .85rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+      font-family: var(--mono);
+      font-size: .76rem;
     }
+    .meta-grid small { display: block; color: var(--ink-3); font-size: .68rem; }
 
-    .items-mini-table-wrap {
-      overflow-x: auto;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .items-mini-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.8rem;
-    }
-
-    .items-mini-table th,
-    .items-mini-table td {
-      padding: 8px 10px;
-      white-space: normal;
-      vertical-align: top;
-    }
-
-    .items-mini-table td.num,
-    .items-mini-table th.num {
-      white-space: nowrap;
-    }
-
-    .files-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .file-link-card {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: rgba(30, 41, 59, 0.72);
-      color: var(--text-primary);
-      text-decoration: none;
-      font-size: 0.8rem;
-      transition: border-color 0.15s ease, color 0.15s ease;
-    }
-
-    .file-link-card:hover {
-      border-color: var(--cyan-border);
-      color: var(--cyan-bright);
-    }
-
-    /* Empty / Error State */
-    .empty-state {
-      text-align: center;
-      padding: 48px 24px;
-      background: var(--bg-card);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      color: var(--text-secondary);
-    }
-
-    .empty-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 14px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      background: rgba(6, 182, 212, 0.12);
-      color: var(--cyan-bright);
-      border: 1px solid var(--cyan-border);
-    }
-
-    .empty-title {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .empty-desc {
-      margin: 0 auto 18px;
-      max-width: 500px;
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    /* History Table */
-    .table-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
+    .items-table-wrap { overflow-x: auto; border: 1px solid var(--rule); background: var(--paper); }
+    .items-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .76rem; }
+    .items-table th {
       text-align: left;
+      font-weight: 600;
+      color: var(--ink-3);
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: .55rem .6rem;
+      border-bottom: 1px solid var(--ink);
+      background: var(--paper-2);
+    }
+    .items-table td {
+      padding: .5rem .6rem;
+      border-bottom: 1px dotted var(--rule);
+      vertical-align: top;
+      font-variant-numeric: tabular-nums;
+    }
+    .items-table tr:last-child td { border-bottom: 0; }
+
+    .files-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .file-link {
+      font-family: var(--mono);
+      font-size: .75rem;
+      padding: .35rem .6rem;
+      border: 1px solid var(--ink);
+      background: var(--paper);
+      text-decoration: none;
+    }
+    @media (hover: hover) {
+      .file-link:hover { background: var(--ink); color: var(--paper); }
     }
 
-    th {
-      padding: 13px 16px;
-      background: rgba(11, 18, 34, 0.85);
-      color: var(--text-secondary);
-      font-size: 0.75rem;
-      font-weight: 700;
+    .board-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .85rem 1.2rem;
+      border-top: 1px solid var(--ink);
+      font-family: var(--mono);
+      font-size: .77rem;
+      color: var(--ink-3);
+      background: var(--paper-2);
+      flex-wrap: wrap;
+    }
+
+    /* ---------- history band ---------- */
+    .logs {
+      background: var(--paper-2);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    .hist-scroll { overflow-x: auto; }
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: .79rem;
+    }
+    .hist-table th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--ink-3);
+      font-size: .7rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      border-bottom: 1px solid var(--border-subtle);
+      letter-spacing: .08em;
+      padding: .6rem .65rem .45rem 0;
+      border-bottom: 1px solid var(--ink);
       white-space: nowrap;
     }
-
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-subtle);
-      color: var(--text-primary);
+    .hist-table td {
+      padding: .55rem .65rem .55rem 0;
+      border-bottom: 1px dotted var(--rule);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    .hist-table tr:last-child td { border-bottom: 0; }
 
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: rgba(30, 41, 59, 0.4);
-    }
-
-    /* Keywords Panel */
-    .keywords-grid {
+    /* ---------- dark keywords band (marques) ---------- */
+    .marques { background: var(--oil); color: #EEE6D3; }
+    .marques .sh p { color: #C9BDA3; }
+    .marques .num { color: #E0A25A; }
+    .mq-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
+      grid-template-columns: 1.35fr 0.65fr;
+      border-top: 1px solid #5A4F42;
+    }
+    .mq {
+      padding: 1.5rem 1.5rem 1.25rem 0;
+      border-right: 1px solid #5A4F42;
+    }
+    .mq + .mq { padding-left: 1.5rem; padding-right: 0; border-right: 0; }
+    .mq h3 {
+      font-family: var(--display);
+      font-stretch: 70%;
+      font-weight: 850;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      margin: 0;
+      line-height: 1.05;
+      color: #EEE6D3;
+    }
+    .mq .since {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: #A99C82;
+      margin: .35rem 0 1.05rem;
+    }
+    .kw-cloud { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .kw-item-btn {
+      font-family: var(--mono);
+      font-size: .78rem;
+      padding: .28rem .58rem;
+      border: 1px solid #5A4F42;
+      background: transparent;
+      color: #EEE6D3;
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .kw-item-btn:hover { border-color: #E0A25A; color: #E0A25A; }
+    }
+    .kw-excl-tag {
+      font-family: var(--mono);
+      font-size: .76rem;
+      padding: .25rem .55rem;
+      border: 1px dashed #6A534A;
+      color: #D9A79E;
     }
 
-    .kw-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-card);
+    /* ---------- footer ---------- */
+    footer {
+      background: #1D1915;
+      color: #BFB39A;
+      padding: 2.75rem 0 2rem;
+      font-size: .94rem;
     }
-
-    .kw-card-title {
+    .foot-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 2rem;
+    }
+    footer h4 {
+      font-family: var(--mono);
+      font-weight: 500;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #EEE6D3;
+      margin: 0 0 .8rem;
+    }
+    footer ul { list-style: none; margin: 0; padding: 0; }
+    footer li { margin: .35rem 0; }
+    footer a { text-decoration: none; }
+    @media (hover: hover) {
+      footer a:hover { color: #EEE6D3; text-decoration: underline; }
+    }
+    footer .logo span { color: #EEE6D3; }
+    footer .about { margin: .9rem 0 .65rem; max-width: 30rem; line-height: 1.55; }
+    .author-line {
+      font-family: var(--mono);
+      font-size: .78rem;
+      color: #EEE6D3;
+    }
+    .colophon {
+      margin-top: 2.1rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid #3E362D;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin: 0 0 6px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--text-primary);
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: .74rem;
+      color: #8B806C;
     }
 
-    .kw-card-sub {
-      margin: 0 0 14px;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
+    .empty-box { padding: 2rem 1.25rem; font-family: var(--serif); }
+    .empty-box h3 { margin: 0 0 .4rem; font-family: var(--display); font-stretch: 75%; text-transform: uppercase; }
+    .empty-box p { margin: 0 0 1rem; color: var(--ink-2); }
+
+    /* Toast */
+    .toast-area {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: .6rem .9rem;
+      background: #1D1915;
+      color: #EEE6D3;
+      border: 1px solid #5A4F42;
+      border-left: 4px solid #E0A25A;
+      font-family: var(--mono);
+      font-size: .78rem;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, .2);
+    }
+    .toast-success { border-left-color: #6FA35A; }
+    .toast-error { border-left-color: #D95347; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 980px) {
+      .hero-grid, .sh, .mq-grid, .foot-grid { grid-template-columns: 1fr; }
+      .mq { padding: 1.25rem 0; border-right: 0; border-bottom: 1px solid #5A4F42; }
+      .mq + .mq { padding-left: 0; border-bottom: 0; }
+      .filter-bar { grid-template-columns: 1fr 1fr; }
+      .filter-bar .search-wrap { grid-column: 1 / -1; }
     }
 
-    @media (max-width: 640px) {
-      .container {
-        padding: 12px 12px 44px;
-      }
+    @media (max-width: 760px) {
+      .nav a.nav-link { display: none; }
+      .strip .hide-s { display: none; }
+      .ledger .wrap { grid-template-columns: 1fr 1fr; }
+      .ledger > .wrap > div:nth-child(3) { border-left: 0; padding-left: 0; }
+      .ledger > .wrap > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+      .board-head { display: none; }
+      .thread-main-row { grid-template-columns: 1fr; gap: .6rem; }
+      .t-n, .t-last { text-align: left; padding-left: 3.55rem; }
+      .t-actions-row, .edital-details { margin-left: 1.2rem; padding-left: 1.2rem; }
+      .filter-bar { grid-template-columns: 1fr; }
+    }
 
-      .header {
-        padding: 16px;
-      }
-
-      .header-actions {
-        width: 100%;
-      }
-
-      .header-actions .btn {
-        flex: 1;
-      }
-
-      .opp-card {
-        padding: 15px;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- Header -->
-    <header class="header">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>
-            <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-            <path d="M12 2v2"/>
-            <path d="M12 20v2"/>
-            <path d="m4.93 4.93 1.41 1.41"/>
-            <path d="m17.66 17.66 1.41 1.41"/>
-            <path d="M2 12h2"/>
-            <path d="M20 12h2"/>
-          </svg>
+  <a class="skip" href="#editais">Pular para os editais</a>
+
+  <div class="strip">
+    <div class="wrap">
+      <span><span class="dot" id="stripDot" aria-hidden="true"></span><b id="stripLastScan">Carregando última varredura…</b></span>
+      <span class="hide-s" id="stripRecent"><b>--</b> nas últimas 24h · <b>--</b> nos últimos 7 dias</span>
+      <span class="hide-s" id="stripScope">Brasil · Coleta ativa (<b>PB</b>)</span>
+      <span class="push">
+        <a id="stripRepoLink" href="https://github.com/talinpk/radar-licitacoes-pb" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a id="stripActionsLink" href="https://github.com/talinpk/radar-licitacoes-pb/actions/workflows/radar.yml" target="_blank" rel="noopener noreferrer">Actions</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="mast">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="Radar.TI início">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2" />
+          <circle cx="20" cy="20" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+          <path d="M20 4v32" stroke="#A3281D" stroke-width="2.5" />
+          <path d="M8 20h24" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="20" cy="20" r="2.4" fill="currentColor" />
+        </svg>
+        <span>Radar<em>.TI</em></span>
+      </a>
+
+      <nav class="nav" aria-label="Navegação principal">
+        <a class="nav-link" href="#editais">Editais</a>
+        <a class="nav-link" href="#historico">Histórico</a>
+        <a class="nav-link" href="#palavras-chave">Palavras-chave</a>
+        <a class="nav-link" href="#sobre">Sobre</a>
+        <button type="button" class="btn ghost sm" id="themeBtn" title="Alternar contraste claro/escuro">Escuro</button>
+        <button type="button" class="btn ghost sm" id="refreshBtn">Atualizar</button>
+        <button type="button" class="btn red" id="scanBtn">
+          <span id="scanBtnLabel">Executar Varredura</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="kicker" id="heroKicker">COMPRAS PÚBLICAS DE TI · BRASIL · MEI · ME · EPP</p>
+          <h1>Editais de TI,<br>lidos por inteiro,<br><span class="thin">em todo o Brasil.</span></h1>
+          <p class="lede">
+            Monitoramento contínuo de contratações públicas de Tecnologia da Informação no Brasil. Lemos os editais em PDF automaticamente para entregar o que importa: se aceita MEI, se é exclusiva para ME/EPP, exigências técnicas, valor e prazo — tudo em um só lugar.
+          </p>
+          <div class="cta-row">
+            <a class="btn red" href="#editais">Ver editais abertos <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="#palavras-chave">Palavras-chave monitoradas</a>
+          </div>
+          <p class="cta-note" id="scopeNote">
+            Código aberto · Integrado ao PNCP e preparado para múltiplos portais públicos · <a id="heroRepoLink" href="https://github.com/talinpk/radar-licitacoes-pb" target="_blank" rel="noopener noreferrer">Ver no GitHub</a>.
+          </p>
+        </div>
+
+        <aside class="sheet" aria-label="Boletim técnico do radar">
+          <div class="sheet-head">
+            <h3>Boletim do Radar</h3>
+            <span id="sheetRef">BRASIL · TI</span>
+          </div>
+          <table>
+            <tbody>
+              <tr>
+                <td>Última varredura</td>
+                <td id="sheetLastScan">--</td>
+              </tr>
+              <tr>
+                <td>Novas (24h / 7 dias)</td>
+                <td class="highlight" id="sheetRecent">--</td>
+              </tr>
+              <tr>
+                <td>Exclusivas ME / EPP</td>
+                <td class="highlight" id="sheetExclusivas">--</td>
+              </tr>
+              <tr>
+                <td>Editais com PDF analisado</td>
+                <td id="sheetAnalisados">--</td>
+              </tr>
+              <tr>
+                <td>Agendamento diário</td>
+                <td id="sheetCron">08:30 e 14:30 (Recife)</td>
+              </tr>
+              <tr>
+                <td>Fontes ativas</td>
+                <td id="sheetSources">PNCP (multiportal)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="scan-progress-box" id="scanBanner" aria-live="polite">
+            <div class="progress-row">
+              <span id="progLabel">Varredura em andamento…</span>
+              <span id="progStats">0 analisadas · 0 novas</span>
+            </div>
+            <div class="bar" aria-hidden="true"><i></i></div>
+          </div>
+
+          <div class="sheet-foot">
+            <span>Fonte: API oficial do PNCP</span>
+            <span><a id="sheetActionsLink" href="https://github.com/talinpk/radar-licitacoes-pb/actions/workflows/radar.yml" target="_blank" rel="noopener noreferrer">Ver histórico no Actions ↗</a></span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="ledger" aria-label="Números do radar">
+      <div class="wrap">
+        <div>
+          <b id="kpiTotal">--</b>
+          <span id="kpiTotalSub">oportunidades de TI registradas</span>
         </div>
         <div>
-          <h1 class="brand-title">Radar Licitações PB — TI</h1>
-          <div class="header-meta" id="headerMeta">
-            <span class="badge" id="telegramBadge">
-              <span class="dot"></span>
-              Carregando status...
-            </span>
-            <span class="badge badge-cyan" id="ufBadge">UF: --</span>
-            <span class="badge" id="cronBadge">Agendamentos: --</span>
-          </div>
+          <b id="kpiMod">--</b>
+          <span>pregões (mod. 6) / dispensas (mod. 8)</span>
         </div>
-      </div>
-
-      <div class="header-actions">
-        <button type="button" class="btn btn-secondary" id="refreshBtn" title="Atualizar dados do painel">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-            <path d="M21 3v6h-6"/>
-          </svg>
-          Atualizar
-        </button>
-        <button type="button" class="btn btn-primary" id="scanBtn">
-          <svg id="scanBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="5 3 19 12 5 21 5 3"/>
-          </svg>
-          <span id="scanBtnLabel">Executar Varredura Agora</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- Real-time Scan Progress Banner -->
-    <section class="scan-banner" id="scanBanner" aria-live="polite">
-      <div class="scan-banner-top">
-        <div class="scan-banner-title">
-          <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-          </svg>
-          <span>Varredura no PNCP em andamento...</span>
+        <div>
+          <b id="kpiValor">--</b>
+          <span>valor total estimado divulgado</span>
         </div>
-        <span class="badge badge-cyan" id="scanStartedAt">Iniciada agora</span>
-      </div>
-
-      <div class="scan-metrics">
-        <div class="scan-metric">
-          <div class="scan-metric-label">Modalidade Atual</div>
-          <div class="scan-metric-value" id="progModalidade">--</div>
+        <div>
+          <b id="kpiRecent">--</b>
+          <span>novas nas últimas 24h / 7 dias</span>
         </div>
-        <div class="scan-metric">
-          <div class="scan-metric-label">Página Atual</div>
-          <div class="scan-metric-value" id="progPagina">0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="scan-metric-label">Analisadas</div>
-          <div class="scan-metric-value" id="progAnalisadas">0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="scan-metric-label">Candidatas TI</div>
-          <div class="scan-metric-value" id="progCandidatas">0</div>
-        </div>
-        <div class="scan-metric">
-          <div class="scan-metric-label">Novas Salvas</div>
-          <div class="scan-metric-value" id="progNovas">0</div>
-        </div>
-      </div>
-
-      <div class="progress-bar-track" aria-hidden="true">
-        <div class="progress-bar-indeterminate"></div>
-      </div>
-    </section>
-
-    <!-- KPI Cards -->
-    <section class="kpi-grid" aria-label="Indicadores principais">
-      <article class="kpi-card">
-        <div class="kpi-head">
-          <span>Total de Oportunidades de TI</span>
-          <span class="kpi-icon emerald" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-            </svg>
-          </span>
-        </div>
-        <div class="kpi-value" id="kpiTotal">--</div>
-        <div class="kpi-sub" id="kpiTotalSub">Licitações filtradas no banco</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-head">
-          <span>Pregões Eletrônicos (Mod. 6)</span>
-          <span class="kpi-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10"/>
-              <path d="m16 16 6-6"/>
-              <path d="m8 8 6-6"/>
-              <path d="m9 7 8 8"/>
-              <path d="m21 11-8-8"/>
-            </svg>
-          </span>
-        </div>
-        <div class="kpi-value" id="kpiPregao">--</div>
-        <div class="kpi-sub">Modalidade 6 — PNCP</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-head">
-          <span>Dispensas Eletrônicas (Mod. 8)</span>
-          <span class="kpi-icon emerald" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-              <line x1="16" y1="13" x2="8" y2="13"/>
-              <line x1="16" y1="17" x2="8" y2="17"/>
-            </svg>
-          </span>
-        </div>
-        <div class="kpi-value" id="kpiDispensa">--</div>
-        <div class="kpi-sub">Modalidade 8 — PNCP</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-head">
-          <span>Valor Total Estimado Acumulado</span>
-          <span class="kpi-icon emerald" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="1" x2="12" y2="23"/>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-          </span>
-        </div>
-        <div class="kpi-value" id="kpiValor">--</div>
-        <div class="kpi-sub">Soma dos valores informados</div>
-      </article>
-
-      <article class="kpi-card">
-        <div class="kpi-head">
-          <span>Última Varredura</span>
-          <span class="kpi-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <polyline points="12 6 12 12 16 14"/>
-            </svg>
-          </span>
-        </div>
-        <div class="kpi-value" id="kpiUltimaData">--</div>
-        <div class="kpi-sub" id="kpiUltimaDuracao">Aguardando histórico</div>
-      </article>
-    </section>
-
-    <!-- Navigation Tabs -->
-    <div class="tabs-bar">
-      <div class="tabs" role="tablist" aria-label="Seções do painel">
-        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="oportunidades">
-          Oportunidades
-          <span class="tab-count" id="tabCountOportunidades">0</span>
-        </button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="historico">
-          Histórico de Varreduras
-          <span class="tab-count" id="tabCountHistorico">0</span>
-        </button>
-        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="keywords">
-          Palavras-chave Monitoradas
-          <span class="tab-count" id="tabCountKeywords">0</span>
-        </button>
       </div>
     </div>
 
-    <!-- Tab 1: Oportunidades -->
-    <section class="tab-panel active" id="panel-oportunidades" role="tabpanel">
-      <div class="filter-bar">
-        <div class="search-wrap">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="11" cy="11" r="8"/>
-              <path d="m21 21-4.3-4.3"/>
-            </svg>
-          </span>
-          <input
-            type="search"
-            id="searchInput"
-            class="input-field"
-            placeholder="Buscar por órgão, município, objeto ou palavra-chave..."
-            aria-label="Buscar oportunidades"
-          />
-          <button type="button" class="clear-search" id="clearSearchBtn" title="Limpar busca" aria-label="Limpar busca">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18"/>
-              <path d="m6 6 12 12"/>
-            </svg>
-          </button>
+    <section class="band" id="editais">
+      <div class="wrap">
+        <div class="sh">
+          <div>
+            <p class="num">01 / Editais em aberto</p>
+            <h2>Oportunidades<br>filtradas</h2>
+          </div>
+          <p>Prioridade para valor estimado, encerramento das propostas, data de captura no PNCP e enquadramento de porte (MEI, ME e EPP) lido direto do edital.</p>
         </div>
 
-        <div class="segmented" role="group" aria-label="Filtrar por modalidade">
-          <button type="button" class="seg-btn active" data-modalidade="" aria-pressed="true">Todas</button>
-          <button type="button" class="seg-btn" data-modalidade="6" aria-pressed="false">Pregão Eletrônico</button>
-          <button type="button" class="seg-btn" data-modalidade="8" aria-pressed="false">Dispensa Eletrônica</button>
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="searchInput"
+              name="q"
+              autocomplete="off"
+              class="input-field"
+              placeholder="Buscar órgão, cidade, objeto, MEI/ME ou requisito…"
+              aria-label="Buscar oportunidades"
+            />
+            <button type="button" class="clear-search" id="clearSearchBtn" title="Limpar busca" aria-label="Limpar busca">×</button>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Modalidade">
+            <button type="button" class="seg-btn active" data-modalidade="" aria-pressed="true">Todas</button>
+            <button type="button" class="seg-btn" data-modalidade="6" aria-pressed="false">Pregão</button>
+            <button type="button" class="seg-btn" data-modalidade="8" aria-pressed="false">Dispensa</button>
+          </div>
+
+          <select id="porteSelect" name="porte" class="select-field" aria-label="Filtrar por porte">
+            <option value="">Porte: Todos</option>
+            <option value="exclusiva_me_epp">Exclusiva ME / EPP / MEI</option>
+            <option value="exclusiva_mei">Exclusiva para MEI</option>
+            <option value="cota_me_epp">Cota Reservada ME / EPP</option>
+            <option value="ampla">Ampla Concorrência</option>
+            <option value="aceita_mei">Aceita MEI</option>
+          </select>
+
+          <select id="sortSelect" name="sort" class="select-field" aria-label="Ordenar oportunidades">
+            <option value="recentes">Ordem: Captura recente</option>
+            <option value="encerramento">Ordem: Encerra primeiro</option>
+            <option value="maior_valor">Ordem: Maior valor</option>
+            <option value="menor_valor">Ordem: Menor valor</option>
+          </select>
         </div>
 
-        <select id="porteSelect" class="select-field" aria-label="Filtrar por porte / participação">
-          <option value="">Porte: Todos</option>
-          <option value="exclusiva_me_epp">Exclusiva ME / EPP / MEI</option>
-          <option value="exclusiva_mei">Exclusiva para MEI</option>
-          <option value="cota_me_epp">Cota Reservada ME / EPP</option>
-          <option value="ampla">Ampla Concorrência</option>
-          <option value="aceita_mei">Aceita MEI</option>
-        </select>
+        <div class="board" role="region" aria-label="Lista de oportunidades">
+          <div class="board-head">
+            <span>Edital / Órgão / Requisitos</span>
+            <span>Valor Estimado</span>
+            <span>Encerramento</span>
+          </div>
+          <div id="opportunitiesContainer"></div>
+          <div class="board-foot">
+            <span id="resultsCountText">Carregando oportunidades…</span>
+            <span>Fonte oficial: <a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener noreferrer">pncp.gov.br</a></span>
+          </div>
+        </div>
+      </div>
+    </section>
 
-        <select id="sortSelect" class="select-field" aria-label="Ordenar oportunidades">
-          <option value="recentes">Ordenar: Mais recentes</option>
-          <option value="maior_valor">Ordenar: Maior valor</option>
-          <option value="menor_valor">Ordenar: Menor valor</option>
-          <option value="encerramento">Ordenar: Encerramento mais próximo</option>
-        </select>
+    <section class="band logs" id="historico">
+      <div class="wrap">
+        <div class="sh">
+          <div>
+            <p class="num">02 / Registro de coletas</p>
+            <h2>Histórico de<br>varreduras</h2>
+          </div>
+          <p>Cada execução consulta os portais integrados, atualiza a base local e registra o tempo e eventuais falhas de coleta.</p>
+        </div>
+
+        <div class="sheet">
+          <div class="sheet-head">
+            <h3>Execuções Recentes</h3>
+            <span id="histCountLabel">0 registros</span>
+          </div>
+          <div id="historyContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band marques" id="palavras-chave">
+      <div class="wrap">
+        <div class="sh">
+          <div>
+            <p class="num">03 / Transparência do filtro</p>
+            <h2>Palavras-chave<br>monitoradas</h2>
+          </div>
+          <p>Critérios exatos usados no campo <code>objetoCompra</code> antes da análise de PDF. Clique em qualquer termo de inclusão para filtrar a tabela acima.</p>
+        </div>
+
+        <div class="mq-grid" id="keywordsContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="sobre">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="logo" href="#top">
+            <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="18" fill="none" stroke="#EEE6D3" stroke-width="2" />
+              <circle cx="20" cy="20" r="10.5" fill="none" stroke="#EEE6D3" stroke-width="1.5" />
+              <path d="M20 4v32" stroke="#D95347" stroke-width="2.5" />
+              <path d="M8 20h24" stroke="#EEE6D3" stroke-width="1.5" />
+              <circle cx="20" cy="20" r="2.4" fill="#EEE6D3" />
+            </svg>
+            <span>Radar<em>.TI</em></span>
+          </a>
+          <p class="about">
+            Criei este radar para acompanhar licitações de TI no Brasil sem precisar garimpar portais página por página todos os dias — destacando na hora se o edital aceita ou é exclusivo para MEI, ME e EPP.
+          </p>
+          <div class="author-line">
+            Thalyson Demetrio · IFPB · João Pessoa, PB<span id="linkedinWrap"></span>
+          </div>
+        </div>
+
+        <div>
+          <h4>Código &amp; Automação</h4>
+          <ul>
+            <li><a id="footerRepoLink" href="https://github.com/talinpk/radar-licitacoes-pb" target="_blank" rel="noopener noreferrer">Repositório no GitHub</a></li>
+            <li><a id="footerActionsLink" href="https://github.com/talinpk/radar-licitacoes-pb/actions/workflows/radar.yml" target="_blank" rel="noopener noreferrer">Workflow do GitHub Actions</a></li>
+            <li><a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener noreferrer">Portal PNCP Oficial</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Navegação &amp; Metadados</h4>
+          <ul>
+            <li><a href="#editais">Editais em aberto</a></li>
+            <li><a href="#historico">Histórico de varreduras</a></li>
+            <li><a href="#palavras-chave">Palavras-chave</a></li>
+            <li><a href="./robots.txt">robots.txt</a> · <a href="./llms.txt">llms.txt</a> · <a href="./sitemap.xml">sitemap.xml</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="results-toolbar">
-        <span id="resultsCountText">Carregando oportunidades...</span>
+      <div class="colophon">
+        <span>Radar Licitações TI — Brasil · Dados públicos de compras governamentais (Lei nº 14.133/2021)</span>
+        <span id="colophonUpdated">Atualizado automaticamente via GitHub Actions</span>
       </div>
-
-      <div id="opportunitiesContainer" class="cards-list"></div>
-    </section>
-
-    <!-- Tab 2: Histórico de Varreduras -->
-    <section class="tab-panel" id="panel-historico" role="tabpanel">
-      <div id="historyContainer"></div>
-    </section>
-
-    <!-- Tab 3: Palavras-chave Monitoradas -->
-    <section class="tab-panel" id="panel-keywords" role="tabpanel">
-      <div id="keywordsContainer"></div>
-    </section>
-  </div>
+    </div>
+  </footer>
 
   <div class="toast-area" id="toastArea" aria-live="polite"></div>
 
@@ -1493,6 +1314,35 @@
       'use strict';
 
       const isStaticMode = Boolean(window.__RADAR_STATIC__);
+      const pluralRules = new Intl.PluralRules('pt-BR');
+
+      function pluralize(count, singular, plural) {
+        return pluralRules.select(count) === 'one' ? singular : plural;
+      }
+
+      const VALID_SORTS = new Set(['recentes', 'maior_valor', 'menor_valor', 'encerramento']);
+      const VALID_PORTES = new Set(['', 'exclusiva_me_epp', 'exclusiva_mei', 'cota_me_epp', 'ampla', 'aceita_mei']);
+      const VALID_MODALIDADES = new Set(['', '6', '8']);
+
+      function readInitialUrlState() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const mod = sp.get('modalidade') || '';
+          const porte = sp.get('porte') || '';
+          const sort = sp.get('sort') || 'recentes';
+          const q = sp.get('q') || '';
+          return {
+            modalidade: VALID_MODALIDADES.has(mod) ? mod : '',
+            porte: VALID_PORTES.has(porte) ? porte : '',
+            sort: VALID_SORTS.has(sort) ? sort : 'recentes',
+            query: q
+          };
+        } catch (_) {
+          return { modalidade: '', porte: '', sort: 'recentes', query: '' };
+        }
+      }
+
+      const initial = readInitialUrlState();
 
       const state = {
         status: null,
@@ -1500,17 +1350,29 @@
         allStaticItems: [],
         total: 0,
         history: [],
-        query: '',
-        modalidade: '',
-        porte: '',
-        sort: 'recentes',
-        activeTab: 'oportunidades',
+        query: initial.query,
+        modalidade: initial.modalidade,
+        porte: initial.porte,
+        sort: initial.sort,
         wasScanning: false,
         pollTimer: null,
         debounceTimer: null,
         loadingItems: true,
         itemsError: null
       };
+
+      function syncUrlState() {
+        try {
+          const sp = new URLSearchParams();
+          if (state.query.trim()) sp.set('q', state.query.trim());
+          if (state.modalidade) sp.set('modalidade', state.modalidade);
+          if (state.porte) sp.set('porte', state.porte);
+          if (state.sort && state.sort !== 'recentes') sp.set('sort', state.sort);
+          const qs = sp.toString();
+          const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+          window.history.replaceState(null, '', next);
+        } catch (_) {}
+      }
 
       function normalizeSearchText(value) {
         if (value === null || value === undefined) return '';
@@ -1521,40 +1383,68 @@
       }
 
       const el = {
-        telegramBadge: document.getElementById('telegramBadge'),
-        ufBadge: document.getElementById('ufBadge'),
-        cronBadge: document.getElementById('cronBadge'),
+        stripDot: document.getElementById('stripDot'),
+        stripLastScan: document.getElementById('stripLastScan'),
+        stripRecent: document.getElementById('stripRecent'),
+        stripScope: document.getElementById('stripScope'),
+        stripRepoLink: document.getElementById('stripRepoLink'),
+        stripActionsLink: document.getElementById('stripActionsLink'),
+        themeBtn: document.getElementById('themeBtn'),
         refreshBtn: document.getElementById('refreshBtn'),
         scanBtn: document.getElementById('scanBtn'),
-        scanBtnIcon: document.getElementById('scanBtnIcon'),
         scanBtnLabel: document.getElementById('scanBtnLabel'),
+        heroKicker: document.getElementById('heroKicker'),
+        heroRepoLink: document.getElementById('heroRepoLink'),
+        sheetRef: document.getElementById('sheetRef'),
+        sheetLastScan: document.getElementById('sheetLastScan'),
+        sheetRecent: document.getElementById('sheetRecent'),
+        sheetExclusivas: document.getElementById('sheetExclusivas'),
+        sheetAnalisados: document.getElementById('sheetAnalisados'),
+        sheetCron: document.getElementById('sheetCron'),
+        sheetActionsLink: document.getElementById('sheetActionsLink'),
         scanBanner: document.getElementById('scanBanner'),
-        scanStartedAt: document.getElementById('scanStartedAt'),
-        progModalidade: document.getElementById('progModalidade'),
-        progPagina: document.getElementById('progPagina'),
-        progAnalisadas: document.getElementById('progAnalisadas'),
-        progCandidatas: document.getElementById('progCandidatas'),
-        progNovas: document.getElementById('progNovas'),
+        progLabel: document.getElementById('progLabel'),
+        progStats: document.getElementById('progStats'),
         kpiTotal: document.getElementById('kpiTotal'),
         kpiTotalSub: document.getElementById('kpiTotalSub'),
-        kpiPregao: document.getElementById('kpiPregao'),
-        kpiDispensa: document.getElementById('kpiDispensa'),
+        kpiMod: document.getElementById('kpiMod'),
         kpiValor: document.getElementById('kpiValor'),
-        kpiUltimaData: document.getElementById('kpiUltimaData'),
-        kpiUltimaDuracao: document.getElementById('kpiUltimaDuracao'),
-        tabCountOportunidades: document.getElementById('tabCountOportunidades'),
-        tabCountHistorico: document.getElementById('tabCountHistorico'),
-        tabCountKeywords: document.getElementById('tabCountKeywords'),
+        kpiRecent: document.getElementById('kpiRecent'),
         searchInput: document.getElementById('searchInput'),
         clearSearchBtn: document.getElementById('clearSearchBtn'),
         porteSelect: document.getElementById('porteSelect'),
         sortSelect: document.getElementById('sortSelect'),
         resultsCountText: document.getElementById('resultsCountText'),
         opportunitiesContainer: document.getElementById('opportunitiesContainer'),
+        histCountLabel: document.getElementById('histCountLabel'),
         historyContainer: document.getElementById('historyContainer'),
         keywordsContainer: document.getElementById('keywordsContainer'),
+        linkedinWrap: document.getElementById('linkedinWrap'),
+        footerRepoLink: document.getElementById('footerRepoLink'),
+        footerActionsLink: document.getElementById('footerActionsLink'),
         toastArea: document.getElementById('toastArea')
       };
+
+      function updateThemeButton() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        el.themeBtn.textContent = isDark ? 'Papel Claro' : 'Escuro';
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#1D1915' : '#EEE6D3');
+      }
+
+      function toggleTheme() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        if (next === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.style.colorScheme = 'dark';
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+          document.documentElement.style.colorScheme = 'light';
+        }
+        try { localStorage.setItem('radar_theme_contrast', next); } catch (_) {}
+        updateThemeButton();
+      }
 
       function escapeHtml(value) {
         if (value === null || value === undefined) return '';
@@ -1590,7 +1480,7 @@
 
       function formatCurrency(val) {
         if (val === null || val === undefined || Number.isNaN(Number(val))) {
-          return 'Sigiloso/Não informado';
+          return 'Sigiloso / N/I';
         }
         return brlFormatter.format(Number(val));
       }
@@ -1608,16 +1498,13 @@
         });
       }
 
-      function formatShortDate(iso) {
-        if (!iso) return '--';
+      function formatHumanScanTime(iso) {
+        if (!iso) return null;
         const date = new Date(iso);
         if (Number.isNaN(date.getTime())) return String(iso);
-        return date.toLocaleString('pt-BR', {
-          day: '2-digit',
-          month: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
+        const hm = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const dm = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        return `às ${hm} de ${dm}`;
       }
 
       function formatDuration(ms) {
@@ -1651,7 +1538,7 @@
         el.toastArea.appendChild(toast);
         setTimeout(() => {
           if (toast.parentNode) toast.parentNode.removeChild(toast);
-        }, 4500);
+        }, 4000);
       }
 
       async function fetchJson(url, options) {
@@ -1671,58 +1558,69 @@
         const s = state.status;
         if (!s) return;
 
-        // Telegram badge
-        if (s.telegramConfigured) {
-          el.telegramBadge.className = 'badge badge-emerald';
-          el.telegramBadge.innerHTML = '<span class="dot"></span> Telegram Ativo';
+        const safeRepo = sanitizeHttpUrl(s.repoUrl) || 'https://github.com/talinpk/radar-licitacoes-pb';
+        const safeActions = sanitizeHttpUrl(s.actionsUrl) || `${safeRepo}/actions/workflows/radar.yml`;
+
+        el.stripRepoLink.href = safeRepo;
+        el.heroRepoLink.href = safeRepo;
+        el.footerRepoLink.href = safeRepo;
+        el.stripActionsLink.href = safeActions;
+        el.sheetActionsLink.href = safeActions;
+        el.footerActionsLink.href = safeActions;
+
+        const safeLinkedin = sanitizeHttpUrl(s.authorLinkedInUrl);
+        if (safeLinkedin) {
+          el.linkedinWrap.innerHTML = ` · <a href="${escapeHtml(safeLinkedin)}" target="_blank" rel="noopener noreferrer" style="color:#EEE6D3;text-decoration:underline;">LinkedIn</a>`;
         } else {
-          el.telegramBadge.className = 'badge badge-amber';
-          el.telegramBadge.innerHTML = isStaticMode
-            ? '<span class="dot"></span> GitHub Pages (Telegram Desativado)'
-            : '<span class="dot"></span> Modo Painel Web (Telegram Desativado)';
+          el.linkedinWrap.textContent = '';
         }
 
-        // UF & Cron
-        el.ufBadge.textContent = `UF: ${s.uf || 'PB'}`;
+        const uf = s.uf || 'BR';
+        el.stripScope.innerHTML = `Brasil · Coleta ativa (<b>${escapeHtml(uf)}</b>)`;
+        el.sheetRef.textContent = `BRASIL · TI (${uf})`;
+        el.heroKicker.textContent = `COMPRAS PÚBLICAS DE TI · BRASIL · MEI · ME · EPP`;
+
         const crons = Array.isArray(s.cronSchedules) && s.cronSchedules.length > 0
-          ? s.cronSchedules.join(' | ')
-          : 'Sem agendamento';
-        el.cronBadge.textContent = `Cron: ${crons}`;
+          ? s.cronSchedules.join(', ')
+          : 'Manual';
+        el.sheetCron.textContent = `${crons} (Recife)`;
 
-        // KPIs
         const stats = s.summaryStats || {};
-        el.kpiTotal.textContent = intFormatter.format(stats.totalOportunidades ?? 0);
-        if (el.kpiTotalSub) {
-          const excl = stats.totalExclusivaMeEpp ?? 0;
-          const analisadas = stats.totalAnalisadasEdital ?? 0;
-          el.kpiTotalSub.textContent =
-            `${intFormatter.format(excl)} exclusivas ME/EPP • ${intFormatter.format(analisadas)} editais analisados`;
-        }
-        el.kpiPregao.textContent = intFormatter.format(stats.totalPregao ?? 0);
-        el.kpiDispensa.textContent = intFormatter.format(stats.totalDispensa ?? 0);
+        const total = Number(stats.totalOportunidades ?? 0);
+        const excl = Number(stats.totalExclusivaMeEpp ?? 0);
+        const analisadas = Number(stats.totalAnalisadasEdital ?? 0);
+        const n24 = Number(stats.novasUltimas24h ?? 0);
+        const n7 = Number(stats.novasUltimos7Dias ?? 0);
+        const pregoes = Number(stats.totalPregao ?? 0);
+        const dispensas = Number(stats.totalDispensa ?? 0);
+
+        el.kpiTotal.textContent = intFormatter.format(total);
+        el.kpiTotalSub.textContent = `${intFormatter.format(excl)} ${pluralize(excl, 'exclusiva ME/EPP', 'exclusivas ME/EPP')}`;
+        el.kpiMod.textContent = `${intFormatter.format(pregoes)} / ${intFormatter.format(dispensas)}`;
         el.kpiValor.textContent = brlFormatter.format(Number(stats.valorTotalAcumulado ?? 0));
+        el.kpiRecent.textContent = `+${intFormatter.format(n24)} / ${intFormatter.format(n7)}`;
+
+        el.sheetExclusivas.textContent = `${intFormatter.format(excl)} de ${intFormatter.format(total)}`;
+        el.sheetAnalisados.textContent = `${intFormatter.format(analisadas)} de ${intFormatter.format(total)}`;
+        el.sheetRecent.textContent = `+${intFormatter.format(n24)} (24h) · ${intFormatter.format(n7)} (7d)`;
+        el.stripRecent.innerHTML = `<b>+${intFormatter.format(n24)}</b> nas últimas 24h · <b>${intFormatter.format(n7)}</b> nos últimos 7 dias`;
 
         if (stats.ultimaVarredura) {
           const last = stats.ultimaVarredura;
-          el.kpiUltimaData.textContent = formatShortDate(last.concluidaEm || last.iniciadaEm);
-          el.kpiUltimaDuracao.textContent =
-            `Duração: ${formatDuration(last.duracaoMs)} • +${intFormatter.format(last.novas ?? 0)} novas`;
+          const human = formatHumanScanTime(last.concluidaEm || last.iniciadaEm);
+          el.stripLastScan.textContent = `Última varredura feita ${human}`;
+          el.sheetLastScan.textContent = `${human} (${formatDuration(last.duracaoMs)})`;
+          el.stripDot.className = 'dot';
         } else {
-          el.kpiUltimaData.textContent = 'Nenhuma';
-          el.kpiUltimaDuracao.textContent = 'Nenhuma varredura concluída';
+          el.stripLastScan.textContent = 'Nenhuma varredura concluída ainda';
+          el.sheetLastScan.textContent = 'Nenhuma';
+          el.stripDot.className = 'dot off';
         }
 
-        // Scan state & progress
         if (isStaticMode) {
           el.scanBanner.classList.remove('active');
-          el.scanBtnIcon.classList.remove('spin');
           el.scanBtn.disabled = false;
-          if (s.actionsUrl) {
-            el.scanBtn.style.display = '';
-            el.scanBtnLabel.textContent = 'Rodar no GitHub Actions';
-          } else {
-            el.scanBtn.style.display = 'none';
-          }
+          el.scanBtnLabel.textContent = 'Rodar no Actions';
           renderKeywords();
           return;
         }
@@ -1730,36 +1628,25 @@
         const isScanning = Boolean(s.isScanning);
         el.scanBtn.disabled = isScanning;
         if (isScanning) {
-          el.scanBtnLabel.textContent = 'Varredura em Andamento...';
-          el.scanBtnIcon.classList.add('spin');
+          el.scanBtnLabel.textContent = 'Varrendo PNCP…';
           el.scanBanner.classList.add('active');
-
           const p = s.progress || {};
-          el.progModalidade.textContent =
-            p.modalidadeAtual !== null && p.modalidadeAtual !== undefined
-              ? `${p.modalidadeAtual} — ${formatModalidade(p.modalidadeAtual)}`
-              : 'Inicializando...';
-          el.progPagina.textContent = intFormatter.format(p.paginaAtual ?? 0);
-          el.progAnalisadas.textContent = intFormatter.format(p.analisadas ?? 0);
-          el.progCandidatas.textContent = intFormatter.format(p.candidatas ?? 0);
-          el.progNovas.textContent = intFormatter.format(p.novas ?? 0);
-          el.scanStartedAt.textContent = p.iniciadaEm
-            ? `Iniciada: ${formatShortDate(p.iniciadaEm)}`
-            : 'Em execução';
+          const modTxt = p.modalidadeAtual !== null && p.modalidadeAtual !== undefined
+            ? `Mod. ${p.modalidadeAtual} · pág. ${intFormatter.format(p.paginaAtual ?? 0)}`
+            : 'Inicializando…';
+          el.progLabel.textContent = modTxt;
+          el.progStats.textContent = `${intFormatter.format(p.analisadas ?? 0)} analisadas · ${intFormatter.format(p.novas ?? 0)} novas`;
         } else {
-          el.scanBtnLabel.textContent = 'Executar Varredura Agora';
-          el.scanBtnIcon.classList.remove('spin');
+          el.scanBtnLabel.textContent = 'Executar Varredura';
           el.scanBanner.classList.remove('active');
         }
 
-        // Keywords tab
         renderKeywords();
       }
 
       function sortItems(items) {
         const arr = [...items];
         const mode = state.sort;
-
         if (mode === 'maior_valor') {
           arr.sort((a, b) => {
             const va = a.valorEstimado === null || a.valorEstimado === undefined ? -Infinity : Number(a.valorEstimado);
@@ -1779,7 +1666,6 @@
             return (Number.isNaN(ta) ? Infinity : ta) - (Number.isNaN(tb) ? Infinity : tb);
           });
         } else {
-          // Mais recentes (notificadaEm desc)
           arr.sort((a, b) => {
             const ta = a.notificadaEm ? new Date(a.notificadaEm).getTime() : 0;
             const tb = b.notificadaEm ? new Date(b.notificadaEm).getTime() : 0;
@@ -1789,20 +1675,33 @@
         return arr;
       }
 
-      function renderOpportunities() {
-        el.tabCountOportunidades.textContent = intFormatter.format(state.total);
+      function renderAceitacao(sigla, val) {
+        const cls = val === 'sim' ? 'sim' : val === 'nao' ? 'nao' : '';
+        const txt = val === 'sim' ? 'Sim' : val === 'nao' ? 'Vedado' : 'Consultar';
+        return `<span class="${cls}">${escapeHtml(sigla)}: ${escapeHtml(txt)}</span>`;
+      }
 
+      function formatFonteLabel(fonte) {
+        if (fonte === 'pncp_e_pdf') return 'PNCP + PDF';
+        if (fonte === 'edital_pdf') return 'PDF do Edital';
+        return 'API PNCP';
+      }
+
+      function formatStatusLabel(status) {
+        if (status === 'exigido') return 'Exigido';
+        if (status === 'permitido') return 'Permitido';
+        if (status === 'vedado') return 'Vedado';
+        if (status === 'facultativo') return 'Facultativo';
+        return 'Informativo';
+      }
+
+      function renderOpportunities() {
         if (state.loadingItems && state.items.length === 0) {
-          el.resultsCountText.textContent = 'Carregando oportunidades...';
+          el.resultsCountText.textContent = 'Carregando oportunidades…';
           el.opportunitiesContainer.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">
-                <svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                </svg>
-              </div>
-              <h3 class="empty-title">Carregando oportunidades...</h3>
-              <p class="empty-desc">Consultando contratações armazenadas no servidor.</p>
+            <div class="empty-box">
+              <h3>Carregando oportunidades…</h3>
+              <p>Consultando editais armazenados.</p>
             </div>
           `;
           return;
@@ -1811,14 +1710,14 @@
         if (state.itemsError) {
           el.resultsCountText.textContent = 'Erro ao carregar contratações';
           el.opportunitiesContainer.innerHTML = `
-            <div class="empty-state">
-              <h3 class="empty-title">Não foi possível carregar as contratações</h3>
-              <p class="empty-desc">${escapeHtml(state.itemsError)}</p>
-              <button type="button" class="btn btn-secondary" id="retryItemsBtn">Tentar novamente</button>
+            <div class="empty-box">
+              <h3>Não foi possível carregar as contratações</h3>
+              <p>${escapeHtml(state.itemsError)}</p>
+              <button type="button" class="btn sm" id="retryItemsBtn">Tentar novamente</button>
             </div>
           `;
           const retryBtn = document.getElementById('retryItemsBtn');
-          if (retryBtn) retryBtn.addEventListener('click', loadContratacoes);
+          if (retryBtn) retryBtn.addEventListener('click', () => loadContratacoes());
           return;
         }
 
@@ -1827,22 +1726,15 @@
         const isScanning = Boolean(state.status && state.status.isScanning);
 
         el.resultsCountText.textContent =
-          sorted.length === 1
-            ? '1 oportunidade exibida'
-            : `${intFormatter.format(sorted.length)} oportunidades exibidas` +
-              (state.total > sorted.length ? ` (de ${intFormatter.format(state.total)} no total)` : '');
+          `${intFormatter.format(sorted.length)} ${pluralize(sorted.length, 'oportunidade exibida', 'oportunidades exibidas')}` +
+          (state.total > sorted.length ? ` (de ${intFormatter.format(state.total)} no total)` : '');
 
         if (sorted.length === 0) {
           if (isScanning && !hasFilters) {
             el.opportunitiesContainer.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-icon">
-                  <svg class="spin" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
-                  </svg>
-                </div>
-                <h3 class="empty-title">Primeira varredura em andamento</h3>
-                <p class="empty-desc">Estamos buscando e filtrando licitações de TI no PNCP. As novas oportunidades aparecerão automaticamente aqui assim que a varredura concluir.</p>
+              <div class="empty-box">
+                <h3>Primeira varredura em andamento…</h3>
+                <p>Buscando e filtrando licitações de TI no PNCP.</p>
               </div>
             `;
             return;
@@ -1850,16 +1742,10 @@
 
           if (hasFilters) {
             el.opportunitiesContainer.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="11" cy="11" r="8"/>
-                    <path d="m21 21-4.3-4.3"/>
-                  </svg>
-                </div>
-                <h3 class="empty-title">Nenhuma oportunidade encontrada com os filtros atuais</h3>
-                <p class="empty-desc">Tente ajustar os termos da busca ou selecionar todas as modalidades.</p>
-                <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Limpar filtros</button>
+              <div class="empty-box">
+                <h3>Nenhuma oportunidade encontrada com estes filtros</h3>
+                <p>Ajuste a busca, a modalidade ou o porte selecionado.</p>
+                <button type="button" class="btn sm" id="clearFiltersBtn">Limpar filtros</button>
               </div>
             `;
             const clearBtn = document.getElementById('clearFiltersBtn');
@@ -1872,47 +1758,28 @@
                 el.porteSelect.value = '';
                 el.clearSearchBtn.classList.remove('visible');
                 updateModalidadeButtons('');
+                syncUrlState();
                 loadContratacoes();
               });
             }
             return;
           }
 
-          const emptyActionsUrl = isStaticMode && state.status && state.status.actionsUrl
-            ? state.status.actionsUrl
-            : null;
-          const emptyDesc = isStaticMode
-            ? 'Aguarde a próxima varredura agendada ou dispare o workflow manualmente na aba Actions do GitHub.'
-            : 'Execute uma varredura manual agora para consultar as contratações abertas no PNCP para a Paraíba.';
-          const emptyActionBtn = (!isStaticMode || emptyActionsUrl)
-            ? `<button type="button" class="btn btn-primary" id="emptyScanBtn">${
-                isStaticMode ? 'Abrir GitHub Actions' : 'Executar Varredura Agora'
-              }</button>`
-            : '';
-
           el.opportunitiesContainer.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/>
-                  <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>
-                </svg>
-              </div>
-              <h3 class="empty-title">Nenhuma oportunidade de TI registrada ainda</h3>
-              <p class="empty-desc">${emptyDesc}</p>
-              ${emptyActionBtn}
+            <div class="empty-box">
+              <h3>Nenhuma oportunidade registrada ainda</h3>
+              <p>Execute uma varredura para consultar o PNCP.</p>
             </div>
           `;
-          const emptyScanBtn = document.getElementById('emptyScanBtn');
-          if (emptyScanBtn) emptyScanBtn.addEventListener('click', triggerScan);
           return;
         }
 
         const nowMs = Date.now();
         const html = sorted.map((item) => {
           const modNum = Number(item.modalidade);
+          const marque = modNum === 6 ? 'PE' : modNum === 8 ? 'DE' : `M${modNum || '?'}`;
+          const marqueClass = modNum === 8 ? 'de' : 'pe';
           const modLabel = formatModalidade(item.modalidade, item.modalidadeNome);
-          const modClass = modNum === 6 ? 'badge-cyan' : modNum === 8 ? 'badge-emerald' : '';
 
           const orgao = escapeHtml(item.orgao || 'Órgão não informado');
           const municipioUf = [item.municipio, item.uf].filter(Boolean).join(' / ') || 'Localidade não informada';
@@ -1928,142 +1795,80 @@
               const diffDays = (endMs - nowMs) / (1000 * 60 * 60 * 24);
               if (diffDays >= 0 && diffDays <= 3) {
                 encerramentoClass = 'urgent';
-                encerramentoExtra = ' (Em breve)';
+                encerramentoExtra = ' · encerra em breve';
               }
             }
           }
           const dataEncerramentoTexto = item.dataEncerramento
             ? escapeHtml(formatDateTime(item.dataEncerramento) + encerramentoExtra)
             : 'Não informado';
-          const notificadaTexto = item.notificadaEm ? escapeHtml(formatDateTime(item.notificadaEm)) : '--';
-
-          const keywords = Array.isArray(item.palavrasChave) ? item.palavrasChave : [];
-          const tagsHtml = keywords.length > 0
-            ? keywords.map(kw => `<span class="tag">${escapeHtml(kw)}</span>`).join('')
-            : '<span class="tag">TI / Tecnologia</span>';
-
-          const pncpUrl = sanitizeHttpUrl(item.linkPncp);
-          const origemUrl = sanitizeHttpUrl(item.linkOrigem);
-
-          const linksHtml = [
-            pncpUrl
-              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(pncpUrl)}" target="_blank" rel="noopener noreferrer">
-                   Abrir no PNCP
-                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                     <polyline points="15 3 21 3 21 9"/>
-                     <line x1="10" y1="14" x2="21" y2="3"/>
-                   </svg>
-                 </a>`
-              : '',
-            origemUrl
-              ? `<a class="btn btn-secondary btn-sm" href="${escapeHtml(origemUrl)}" target="_blank" rel="noopener noreferrer">
-                   Portal de Origem
-                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                     <polyline points="15 3 21 3 21 9"/>
-                     <line x1="10" y1="14" x2="21" y2="3"/>
-                   </svg>
-                 </a>`
-              : ''
-          ].join('');
-
-          const telegramChip = item.enviadoTelegram
-            ? '<span class="badge badge-emerald" title="Alerta enviado via Telegram">Enviado Telegram</span>'
-            : '';
+          const capturadaTexto = item.notificadaEm ? escapeHtml(formatDateTime(item.notificadaEm)) : '--';
 
           const det = item.detalhesEdital || null;
           const porte = det && det.porte ? det.porte : null;
           const porteCodigo = (porte && porte.codigo) || item.porteCodigo || 'NAO_IDENTIFICADO';
           const porteRotulo = (porte && porte.rotulo) || item.porteRotulo || 'Edital não analisado';
 
-          const porteBadgeClass =
+          const porteFlagClass =
             porteCodigo === 'EXCLUSIVA_MEI' || porteCodigo === 'EXCLUSIVA_ME_EPP'
-              ? 'badge-emerald'
+              ? 'exclusiva'
               : porteCodigo === 'COTA_RESERVADA_ME_EPP' || porteCodigo === 'SUBCONTRATACAO_ME_EPP'
-                ? 'badge-amber'
+                ? 'cota'
                 : porteCodigo === 'AMPLA_COM_PREFERENCIA_ME_EPP'
-                  ? 'badge-cyan'
+                  ? 'preferencia'
                   : '';
 
-          const porteBadgeHtml = `<span class="badge ${porteBadgeClass}" title="Enquadramento de participação">${escapeHtml(porteRotulo)}</span>`;
-          const meiVedadoBadge =
+          const porteStripClass =
+            porteCodigo === 'EXCLUSIVA_MEI' || porteCodigo === 'EXCLUSIVA_ME_EPP'
+              ? 'exclusiva'
+              : porteCodigo === 'COTA_RESERVADA_ME_EPP'
+                ? 'cota'
+                : '';
+
+          const meiVedadoFlag =
             (porte && porte.aceitaMei === 'nao') || item.aceitaMei === 'nao'
-              ? '<span class="badge badge-rose">MEI Vedado</span>'
+              ? '<span class="t-flag vedado">MEI Vedado</span>'
               : '';
-          const srpBadge = det && det.srp === true
-            ? '<span class="badge badge-cyan">SRP (Registro de Preços)</span>'
-            : '';
+          const srpFlag = det && det.srp === true ? '<span class="t-flag srp">SRP</span>' : '';
 
-          function renderAceitacaoChip(sigla, val) {
-            const cls = val === 'sim' ? 'sim' : val === 'nao' ? 'nao' : 'indefinido';
-            const txt = val === 'sim' ? 'Sim' : val === 'nao' ? 'Não / Vedado' : 'Consultar edital';
-            return `<span class="porte-pill ${cls}"><strong>${escapeHtml(sigla)}:</strong> ${escapeHtml(txt)}</span>`;
-          }
-
-          function formatFonteLabel(fonte) {
-            if (fonte === 'pncp_e_pdf') return 'PNCP + PDF do Edital';
-            if (fonte === 'edital_pdf') return 'PDF do Edital';
-            return 'API PNCP';
-          }
-
-          function formatStatusLabel(status) {
-            if (status === 'exigido') return 'Exigido';
-            if (status === 'permitido') return 'Permitido';
-            if (status === 'vedado') return 'Vedado';
-            if (status === 'facultativo') return 'Facultativo';
-            return 'Informativo';
-          }
-
-          let editalSummaryHtml = '';
-          let editalDetailsHtml = '';
+          let porteStripHtml = '';
+          let detailsHtml = '';
 
           if (det && porte) {
-            const summaryBoxClass =
-              porteCodigo === 'EXCLUSIVA_MEI' || porteCodigo === 'EXCLUSIVA_ME_EPP'
-                ? 'porte-exclusiva'
-                : porteCodigo === 'COTA_RESERVADA_ME_EPP'
-                  ? 'porte-cota'
-                  : '';
-
             const reqs = Array.isArray(det.requisitos) ? det.requisitos : [];
-            const reqChipsHtml = reqs
+            const reqChips = reqs
               .filter(r => r.categoria !== 'Porte / Participação')
               .map(r => `<span class="req-chip ${escapeHtml(r.status || 'informativo')}" title="${escapeHtml(r.resumo)}">${escapeHtml(r.titulo)}</span>`)
               .join('');
 
             const avisosHtml = Array.isArray(det.avisosAnalise) && det.avisosAnalise.length > 0
-              ? `<div class="edital-warning">Obs. leitura do edital: ${escapeHtml(det.avisosAnalise.join(' • '))}</div>`
+              ? `<div style="margin-top:.35rem; font-family:var(--mono); font-size:.72rem; color:var(--ink-3);">Obs. leitura: ${escapeHtml(det.avisosAnalise.join(' · '))}</div>`
               : '';
 
-            editalSummaryHtml = `
-              <div class="edital-summary-box ${summaryBoxClass}">
-                <div class="edital-summary-head">
-                  <span class="edital-summary-title">O que o edital exige &amp; Participação (${escapeHtml(formatFonteLabel(porte.fonte))})</span>
-                  <div class="porte-pills">
-                    ${renderAceitacaoChip('MEI', porte.aceitaMei)}
-                    ${renderAceitacaoChip('ME', porte.aceitaMe)}
-                    ${renderAceitacaoChip('EPP', porte.aceitaEpp)}
+            porteStripHtml = `
+              <div class="t-porte-strip ${porteStripClass}">
+                <div class="t-porte-head">
+                  <strong>O que o edital exige (${escapeHtml(formatFonteLabel(porte.fonte))})</strong>
+                  <div class="t-porte-pills">
+                    ${renderAceitacao('MEI', porte.aceitaMei)}
+                    ${renderAceitacao('ME', porte.aceitaMe)}
+                    ${renderAceitacao('EPP', porte.aceitaEpp)}
                   </div>
                 </div>
-                <p class="edital-porte-obs">${escapeHtml(porte.observacao)}</p>
-                ${reqChipsHtml ? `<div class="req-chips">${reqChipsHtml}</div>` : ''}
+                <div>${escapeHtml(porte.observacao)}</div>
+                ${reqChips ? `<div class="t-reqs-inline">${reqChips}</div>` : ''}
                 ${avisosHtml}
               </div>
             `;
 
             const reqListHtml = reqs.map(r => `
-              <div class="req-item">
-                <div class="req-item-head">
-                  <span class="req-item-title">${escapeHtml(r.titulo)}</span>
-                  <div class="req-item-meta">
-                    <span class="req-chip ${escapeHtml(r.status || 'informativo')}">${escapeHtml(formatStatusLabel(r.status))}</span>
-                    <span>${escapeHtml(r.categoria)}</span>
-                    <span>• ${escapeHtml(formatFonteLabel(r.fonte))}</span>
-                  </div>
+              <div class="req-detail-item">
+                <div class="req-detail-head">
+                  <strong>${escapeHtml(r.titulo)}</strong>
+                  <span class="req-detail-meta">${escapeHtml(formatStatusLabel(r.status))} · ${escapeHtml(r.categoria)} · ${escapeHtml(formatFonteLabel(r.fonte))}</span>
                 </div>
-                <p class="req-item-desc">${escapeHtml(r.resumo)}</p>
-                ${r.trecho ? `<blockquote class="req-quote">"${escapeHtml(r.trecho)}"</blockquote>` : ''}
+                <div style="font-size:.9rem; color:var(--ink-2);">${escapeHtml(r.resumo)}</div>
+                ${r.trecho ? `<blockquote class="req-quote">“${escapeHtml(r.trecho)}”</blockquote>` : ''}
               </div>
             `).join('');
 
@@ -2072,24 +1877,24 @@
               det.modoDisputa ? { label: 'Modo de Disputa', value: det.modoDisputa } : null,
               det.criterioJulgamento ? { label: 'Critério de Julgamento', value: det.criterioJulgamento } : null,
               det.processo ? { label: 'Processo', value: det.processo } : null,
-              det.dataAberturaProposta ? { label: 'Abertura das Propostas', value: formatDateTime(det.dataAberturaProposta) } : null,
-              det.srp !== null && det.srp !== undefined ? { label: 'Registro de Preços (SRP)', value: det.srp ? 'Sim' : 'Não' } : null,
-              det.orcamentoSigiloso !== null && det.orcamentoSigiloso !== undefined ? { label: 'Orçamento Sigiloso', value: det.orcamentoSigiloso ? 'Sim' : 'Não' } : null,
+              det.dataAberturaProposta ? { label: 'Abertura', value: formatDateTime(det.dataAberturaProposta) } : null,
+              det.srp !== null && det.srp !== undefined ? { label: 'SRP', value: det.srp ? 'Sim' : 'Não' } : null,
+              det.orcamentoSigiloso !== null && det.orcamentoSigiloso !== undefined ? { label: 'Orçamento Sigiloso', value: det.orcamentoSigiloso ? 'Sim' : 'Não' } : null
             ].filter(Boolean);
 
             const pncpMetaHtml = pncpMetaItems.length > 0 || det.informacaoComplementar
               ? `
                 <div>
-                  <h4 class="edital-section-title">Dados Oficiais do Edital no PNCP</h4>
-                  <div class="pncp-meta-grid">
+                  <div class="subhead-mono"><span>Dados Oficiais no PNCP</span></div>
+                  <div class="meta-grid">
                     ${pncpMetaItems.map(m => `
-                      <div class="opp-detail">
-                        <span class="opp-detail-label">${escapeHtml(m.label)}</span>
-                        <span class="opp-detail-value" style="font-size:0.84rem;">${escapeHtml(m.value)}</span>
+                      <div>
+                        <small>${escapeHtml(m.label)}</small>
+                        <strong>${escapeHtml(m.value)}</strong>
                       </div>
                     `).join('')}
                   </div>
-                  ${det.informacaoComplementar ? `<p class="req-item-desc" style="margin-top:8px;"><strong>Informação Complementar:</strong> ${escapeHtml(det.informacaoComplementar)}</p>` : ''}
+                  ${det.informacaoComplementar ? `<p style="margin:.45rem 0 0; font-size:.86rem; color:var(--ink-2);"><strong>Informação complementar:</strong> ${escapeHtml(det.informacaoComplementar)}</p>` : ''}
                 </div>
               `
               : '';
@@ -2098,26 +1903,21 @@
             const itensHtml = itensArr.length > 0
               ? `
                 <div>
-                  <h4 class="edital-section-title">Itens da Licitação (${intFormatter.format(itensArr.length)})</h4>
-                  <div class="items-mini-table-wrap">
-                    <table class="items-mini-table">
+                  <div class="subhead-mono"><span>Itens da Licitação (${intFormatter.format(itensArr.length)})</span></div>
+                  <div class="items-table-wrap">
+                    <table class="items-table">
                       <thead>
                         <tr>
-                          <th class="num">#</th>
+                          <th>#</th>
                           <th>Descrição</th>
-                          <th class="num">Qtd / Un.</th>
-                          <th class="num">Valor Total</th>
+                          <th>Qtd / Un.</th>
+                          <th>Valor</th>
                           <th>Benefício ME/EPP</th>
                         </tr>
                       </thead>
                       <tbody>
                         ${itensArr.map(it => {
                           const benNome = it.tipoBeneficioNome || 'Não informado';
-                          const benCls = Number(it.tipoBeneficio) === 1
-                            ? 'badge-emerald'
-                            : Number(it.tipoBeneficio) === 3 || Number(it.tipoBeneficio) === 2
-                              ? 'badge-amber'
-                              : '';
                           const qtdTxt = it.quantidade !== null && it.quantidade !== undefined
                             ? `${it.quantidade} ${it.unidadeMedida || ''}`.trim()
                             : (it.unidadeMedida || '--');
@@ -2126,11 +1926,11 @@
                             : formatCurrency(it.valorTotal !== null && it.valorTotal !== undefined ? it.valorTotal : it.valorUnitarioEstimado);
                           return `
                             <tr>
-                              <td class="num">${escapeHtml(it.numeroItem)}</td>
+                              <td>${escapeHtml(it.numeroItem)}</td>
                               <td>${escapeHtml(it.descricao)}</td>
-                              <td class="num">${escapeHtml(qtdTxt)}</td>
-                              <td class="num">${escapeHtml(valTxt)}</td>
-                              <td><span class="badge ${benCls}">${escapeHtml(benNome)}</span></td>
+                              <td style="white-space:nowrap;">${escapeHtml(qtdTxt)}</td>
+                              <td style="white-space:nowrap;">${escapeHtml(valTxt)}</td>
+                              <td>${escapeHtml(benNome)}</td>
                             </tr>
                           `;
                         }).join('')}
@@ -2145,20 +1945,19 @@
             const arquivosHtml = arquivosArr.length > 0
               ? `
                 <div>
-                  <h4 class="edital-section-title">Documentos do Edital (${intFormatter.format(arquivosArr.length)})</h4>
+                  <div class="subhead-mono"><span>Documentos do Edital (${intFormatter.format(arquivosArr.length)})</span></div>
                   <div class="files-list">
                     ${arquivosArr.map(arq => {
                       const safeFileUrl = sanitizeHttpUrl(arq.urlDownload);
-                      const statusTag = arq.analisadoPdf
-                        ? `<span class="badge badge-emerald">${intFormatter.format(arq.paginasPdf || 0)} pág. lidas</span>`
-                        : arq.erroPdf
-                          ? `<span class="badge badge-amber" title="${escapeHtml(arq.erroPdf)}">PDF não lido</span>`
-                          : '';
                       if (!safeFileUrl) return '';
+                      const statusTag = arq.analisadoPdf
+                        ? ` (${intFormatter.format(arq.paginasPdf || 0)} ${pluralize(arq.paginasPdf || 0, 'pág.', 'págs.')})`
+                        : arq.erroPdf
+                          ? ' (PDF não lido)'
+                          : '';
                       return `
-                        <a class="file-link-card" href="${escapeHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer">
-                          <span><strong>${escapeHtml(arq.tipoDocumento)}:</strong> ${escapeHtml(arq.titulo)}</span>
-                          ${statusTag}
+                        <a class="file-link" href="${escapeHtml(safeFileUrl)}" target="_blank" rel="noopener noreferrer">
+                          ${escapeHtml(arq.tipoDocumento)}: ${escapeHtml(arq.titulo)}${escapeHtml(statusTag)}
                         </a>
                       `;
                     }).join('')}
@@ -2168,22 +1967,22 @@
               : '';
 
             const reanalisarBtn = !isStaticMode
-              ? `<button type="button" class="btn btn-secondary btn-sm reanalyze-btn" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Reanalisar Edital</button>`
+              ? `<button type="button" class="btn ghost sm reanalyze-btn" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Reanalisar Edital</button>`
               : '';
 
-            editalDetailsHtml = `
+            detailsHtml = `
               <details class="edital-details">
                 <summary>
-                  <span>Ver todos os detalhes do edital (${intFormatter.format(reqs.length)} requisitos • ${intFormatter.format(itensArr.length)} itens • ${intFormatter.format(arquivosArr.length)} documentos)</span>
-                  <span style="font-size:0.76rem; color:var(--text-muted);">Expandir</span>
+                  <span>Ficha completa do edital (${intFormatter.format(reqs.length)} ${pluralize(reqs.length, 'requisito', 'requisitos')} · ${intFormatter.format(itensArr.length)} ${pluralize(itensArr.length, 'item', 'itens')} · ${intFormatter.format(arquivosArr.length)} ${pluralize(arquivosArr.length, 'documento', 'documentos')})</span>
+                  <span>Expandir ▾</span>
                 </summary>
                 <div class="edital-details-body">
                   <div>
-                    <div class="edital-section-title">
+                    <div class="subhead-mono">
                       <span>Requisitos e Regras Extraídas</span>
                       ${reanalisarBtn}
                     </div>
-                    <div class="req-list">${reqListHtml}</div>
+                    <div>${reqListHtml}</div>
                   </div>
                   ${pncpMetaHtml}
                   ${itensHtml}
@@ -2193,72 +1992,66 @@
             `;
           } else {
             const reanalisarInline = !isStaticMode
-              ? ` <button type="button" class="btn btn-secondary btn-sm reanalyze-btn" style="margin-top:8px;" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Analisar Edital Agora</button>`
+              ? `<button type="button" class="btn ghost sm reanalyze-btn" data-pncp-id="${escapeHtml(item.numeroControlePNCP)}">Analisar Edital</button>`
               : '';
-            editalSummaryHtml = `
-              <div class="edital-summary-box">
-                <div class="edital-summary-head">
-                  <span class="edital-summary-title">Detalhes do Edital</span>
+            porteStripHtml = `
+              <div class="t-porte-strip">
+                <div class="t-porte-head">
+                  <span>Edital ainda não analisado para porte (MEI/ME/EPP).</span>
+                  ${reanalisarInline}
                 </div>
-                <p class="edital-porte-obs" style="margin-bottom:0; color:var(--text-secondary);">Edital ainda não analisado para porte (MEI/ME/EPP) e requisitos.</p>
-                ${reanalisarInline}
               </div>
             `;
           }
 
+          const keywords = Array.isArray(item.palavrasChave) ? item.palavrasChave : [];
+          const kwLine = keywords.length > 0 ? keywords.map(escapeHtml).join(', ') : 'TI / Tecnologia';
+          const pncpUrl = sanitizeHttpUrl(item.linkPncp);
+          const origemUrl = sanitizeHttpUrl(item.linkOrigem);
+
           return `
-            <article class="opp-card">
-              <div class="opp-top">
-                <div class="opp-badges">
-                  <span class="badge ${modClass}">${escapeHtml(modLabel)}</span>
-                  ${porteBadgeHtml}
-                  ${meiVedadoBadge}
-                  ${srpBadge}
-                  ${telegramChip}
+            <article class="thread-item">
+              <div class="thread-main-row">
+                <div class="t-main">
+                  <span class="t-marque ${marqueClass}" title="${escapeHtml(modLabel)}">${escapeHtml(marque)}</span>
+                  <div class="t-content">
+                    <h3 class="t-title">
+                      ${orgao}
+                      <span class="t-flags">
+                        <span class="t-flag ${porteFlagClass}">${escapeHtml(porteRotulo)}</span>
+                        ${meiVedadoFlag}
+                        ${srpFlag}
+                      </span>
+                    </h3>
+                    <span class="t-meta">
+                      ${escapeHtml(modLabel)} · ${escapeHtml(municipioUf)}${item.cnpj ? ` · CNPJ: ${escapeHtml(item.cnpj)}` : ''} · Fonte: <b>PNCP</b> · Capturada em ${capturadaTexto}
+                    </span>
+                    <p class="t-object">${objeto}</p>
+                    ${porteStripHtml}
+                  </div>
                 </div>
-                <span class="opp-pncp" title="Número de Controle PNCP">${pncpId}</span>
-              </div>
 
-              <h3 class="opp-org">${orgao}</h3>
-              <div class="opp-location">
-                <span class="opp-location-item">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-                    <circle cx="12" cy="10" r="3"/>
-                  </svg>
-                  ${escapeHtml(municipioUf)}
-                </span>
-                ${item.cnpj ? `<span class="opp-location-item">CNPJ: ${escapeHtml(item.cnpj)}</span>` : ''}
-              </div>
-
-              <div class="opp-object">${objeto}</div>
-
-              ${editalSummaryHtml}
-              ${editalDetailsHtml}
-
-              <div class="opp-details">
-                <div class="opp-detail">
-                  <span class="opp-detail-label">Modalidade</span>
-                  <span class="opp-detail-value">${escapeHtml(modLabel)}</span>
+                <div class="t-n">
+                  <b>${valorTexto}</b>
+                  <small>${det && det.totalItens ? `${intFormatter.format(det.totalItens)} ${pluralize(det.totalItens, 'item', 'itens')}` : 'Valor estimado'}</small>
                 </div>
-                <div class="opp-detail">
-                  <span class="opp-detail-label">Valor Estimado</span>
-                  <span class="opp-detail-value ${item.valorEstimado !== null && item.valorEstimado !== undefined ? 'money' : ''}">${valorTexto}</span>
-                </div>
-                <div class="opp-detail">
-                  <span class="opp-detail-label">Encerramento das Propostas</span>
-                  <span class="opp-detail-value ${encerramentoClass}">${dataEncerramentoTexto}</span>
-                </div>
-                <div class="opp-detail">
-                  <span class="opp-detail-label">Capturada em</span>
-                  <span class="opp-detail-value">${notificadaTexto}</span>
+
+                <div class="t-last">
+                  <b class="${encerramentoClass}">${dataEncerramentoTexto}</b>
+                  Encerramento das propostas
                 </div>
               </div>
 
-              <div class="opp-footer">
-                <div class="tags-wrap" aria-label="Palavras-chave encontradas">${tagsHtml}</div>
-                <div class="opp-links">${linksHtml}</div>
+              <div class="t-actions-row">
+                <span>Termos TI: ${kwLine}</span>
+                <div class="t-links">
+                  <button type="button" class="copy-pncp" data-copy-pncp="${pncpId}" translate="no" title="Copiar nº PNCP">${pncpId}</button>
+                  ${pncpUrl ? `<a class="btn ghost sm" href="${escapeHtml(pncpUrl)}" target="_blank" rel="noopener noreferrer">Abrir no PNCP ↗</a>` : ''}
+                  ${origemUrl ? `<a class="btn ghost sm" href="${escapeHtml(origemUrl)}" target="_blank" rel="noopener noreferrer">Portal de Origem ↗</a>` : ''}
+                </div>
               </div>
+
+              ${detailsHtml}
             </article>
           `;
         }).join('');
@@ -2270,14 +2063,14 @@
             const pncpId = btn.getAttribute('data-pncp-id');
             if (!pncpId) return;
             btn.disabled = true;
-            btn.textContent = 'Analisando edital...';
+            btn.textContent = 'Analisando…';
             try {
               await fetchJson('/api/contratacoes/reanalisar', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ numeroControlePNCP: pncpId })
               });
-              showToast('Edital reanalisado com sucesso.', 'success');
+              showToast('Edital reanalisado.', 'success');
               await Promise.all([loadStatus(), loadContratacoes(true)]);
             } catch (err) {
               showToast(`Falha ao analisar edital: ${err.message}`, 'error');
@@ -2286,28 +2079,30 @@
             }
           });
         });
+
+        el.opportunitiesContainer.querySelectorAll('[data-copy-pncp]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const code = btn.getAttribute('data-copy-pncp');
+            if (!code || !navigator.clipboard) return;
+            try {
+              await navigator.clipboard.writeText(code);
+              showToast(`Código ${code} copiado.`, 'info');
+            } catch (_) {}
+          });
+        });
       }
 
       function renderHistory() {
         const items = Array.isArray(state.history) ? state.history : [];
-        el.tabCountHistorico.textContent = intFormatter.format(items.length);
+        el.histCountLabel.textContent = `${intFormatter.format(items.length)} ${pluralize(items.length, 'execução', 'execuções')}`;
 
         if (items.length === 0) {
-          el.historyContainer.innerHTML = `
-            <div class="empty-state">
-              <h3 class="empty-title">Nenhuma varredura registrada</h3>
-              <p class="empty-desc">O histórico de execuções aparecerá aqui após a conclusão da primeira varredura.</p>
-            </div>
-          `;
+          el.historyContainer.innerHTML = `<p style="font-family:var(--mono); font-size:.8rem; color:var(--ink-3); margin:.75rem 0 0;">Nenhuma varredura registrada ainda.</p>`;
           return;
         }
 
         const rowsHtml = items.map((row) => {
           const erros = Number(row.erros ?? 0);
-          const errosBadge = erros > 0
-            ? `<span class="badge badge-rose">${intFormatter.format(erros)}</span>`
-            : `<span class="badge badge-emerald">0</span>`;
-
           return `
             <tr>
               <td>#${escapeHtml(row.id)}</td>
@@ -2315,34 +2110,32 @@
               <td>${escapeHtml(row.uf || '--')} (${escapeHtml(formatModalidadesList(row.modalidades))})</td>
               <td>${intFormatter.format(row.analisadas ?? 0)}</td>
               <td>${intFormatter.format(row.candidatas ?? 0)}</td>
-              <td><strong>${intFormatter.format(row.novas ?? 0)}</strong></td>
+              <td>${intFormatter.format(row.novas ?? 0)}</td>
               <td>${intFormatter.format(row.enviadas ?? 0)}</td>
-              <td>${errosBadge}</td>
+              <td class="${erros > 0 ? 'note' : ''}">${intFormatter.format(erros)}</td>
               <td>${escapeHtml(formatDuration(row.duracaoMs))}</td>
             </tr>
           `;
         }).join('');
 
         el.historyContainer.innerHTML = `
-          <div class="table-card">
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Data / Hora</th>
-                    <th>Escopo</th>
-                    <th>Analisadas</th>
-                    <th>Candidatas</th>
-                    <th>Novas</th>
-                    <th>Enviadas</th>
-                    <th>Erros</th>
-                    <th>Duração</th>
-                  </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-              </table>
-            </div>
+          <div class="hist-scroll">
+            <table class="hist-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Data / Hora</th>
+                  <th>Escopo</th>
+                  <th>Analisadas</th>
+                  <th>Candidatas</th>
+                  <th>Novas</th>
+                  <th>Enviadas</th>
+                  <th>Erros</th>
+                  <th>Duração</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
           </div>
         `;
       }
@@ -2352,37 +2145,26 @@
         const includeList = Array.isArray(kw.include) ? kw.include : [];
         const excludeList = Array.isArray(kw.exclude) ? kw.exclude : [];
 
-        el.tabCountKeywords.textContent = intFormatter.format(includeList.length + excludeList.length);
-
         const includeHtml = includeList.length > 0
           ? includeList.map(word =>
-              `<button type="button" class="tag tag-include" data-kw-search="${escapeHtml(word)}" title="Filtrar oportunidades por '${escapeHtml(word)}'">${escapeHtml(word)}</button>`
+              `<button type="button" class="kw-item-btn" data-kw-search="${escapeHtml(word)}" title="Filtrar oportunidades por '${escapeHtml(word)}'">${escapeHtml(word)}</button>`
             ).join('')
-          : '<span style="color: var(--text-muted); font-size: 0.85rem;">Nenhuma palavra-chave de inclusão configurada.</span>';
+          : '<span style="font-family:var(--mono); font-size:.8rem; color:#A99C82;">Nenhum termo configurado.</span>';
 
         const excludeHtml = excludeList.length > 0
-          ? excludeList.map(word => `<span class="tag tag-exclude">${escapeHtml(word)}</span>`).join('')
-          : '<span style="color: var(--text-muted); font-size: 0.85rem;">Nenhuma palavra-chave de exclusão configurada.</span>';
+          ? excludeList.map(word => `<span class="kw-excl-tag">${escapeHtml(word)}</span>`).join('')
+          : '<span style="font-family:var(--mono); font-size:.8rem; color:#A99C82;">Nenhum termo configurado.</span>';
 
         el.keywordsContainer.innerHTML = `
-          <div class="keywords-grid">
-            <article class="kw-card">
-              <h3 class="kw-card-title">
-                <span>Palavras-chave de Inclusão (TI)</span>
-                <span class="badge badge-emerald">${intFormatter.format(includeList.length)}</span>
-              </h3>
-              <p class="kw-card-sub">Termos monitorados no objeto da contratação. Clique em qualquer tag para filtrar as oportunidades.</p>
-              <div class="tags-wrap">${includeHtml}</div>
-            </article>
-
-            <article class="kw-card">
-              <h3 class="kw-card-title">
-                <span>Palavras-chave de Exclusão</span>
-                <span class="badge badge-rose">${intFormatter.format(excludeList.length)}</span>
-              </h3>
-              <p class="kw-card-sub">Termos que descartam falsos positivos fora do escopo de Tecnologia da Informação.</p>
-              <div class="tags-wrap">${excludeHtml}</div>
-            </article>
+          <div class="mq">
+            <h3>Inclusão · TI (${intFormatter.format(includeList.length)})</h3>
+            <p class="since">Termos aceitos no objeto da licitação — clique para filtrar</p>
+            <div class="kw-cloud">${includeHtml}</div>
+          </div>
+          <div class="mq">
+            <h3>Exclusão (${intFormatter.format(excludeList.length)})</h3>
+            <p class="since">Termos que descartam editais fora de TI</p>
+            <div class="kw-cloud">${excludeHtml}</div>
           </div>
         `;
 
@@ -2392,8 +2174,10 @@
             state.query = term;
             el.searchInput.value = term;
             el.clearSearchBtn.classList.toggle('visible', Boolean(term));
-            switchTab('oportunidades');
+            syncUrlState();
             loadContratacoes();
+            const target = document.getElementById('editais');
+            if (target) target.scrollIntoView({ behavior: 'smooth' });
           });
         });
       }
@@ -2411,8 +2195,8 @@
         }
 
         if (state.wasScanning && !isScanning) {
-          showToast('Varredura concluída! Atualizando oportunidades e histórico.', 'success');
-          loadContratacoes();
+          showToast('Varredura concluída. Atualizando oportunidades.', 'success');
+          loadContratacoes(true);
           loadHistorico();
         }
 
@@ -2450,9 +2234,7 @@
             const queryNorm = normalizeSearchText(state.query.trim());
 
             const filtered = state.allStaticItems.filter((item) => {
-              if (modFilter && Number(item.modalidade) !== modFilter) {
-                return false;
-              }
+              if (modFilter && Number(item.modalidade) !== modFilter) return false;
               if (porteFilter) {
                 const detPorte = item.detalhesEdital && item.detalhesEdital.porte ? item.detalhesEdital.porte : null;
                 const pCode = (detPorte && detPorte.codigo) || item.porteCodigo || '';
@@ -2465,9 +2247,7 @@
                 if (porteFilter === 'aceita_mei' && pMei !== 'sim') return false;
               }
               if (queryNorm) {
-                const keywordsText = Array.isArray(item.palavrasChave)
-                  ? item.palavrasChave.join(' ')
-                  : '';
+                const keywordsText = Array.isArray(item.palavrasChave) ? item.palavrasChave.join(' ') : '';
                 const det = item.detalhesEdital;
                 const reqText = det && Array.isArray(det.requisitos)
                   ? det.requisitos.map(r => `${r.titulo} ${r.resumo}`).join(' ')
@@ -2480,9 +2260,7 @@
                     .filter(Boolean)
                     .join(' ')
                 );
-                if (!haystack.includes(queryNorm)) {
-                  return false;
-                }
+                if (!haystack.includes(queryNorm)) return false;
               }
               return true;
             });
@@ -2524,7 +2302,7 @@
           const actionsUrl = state.status && state.status.actionsUrl;
           if (actionsUrl) {
             window.open(actionsUrl, '_blank', 'noopener,noreferrer');
-            showToast('Abrindo o GitHub Actions para executar a varredura manualmente.', 'info');
+            showToast('Abrindo GitHub Actions para executar a varredura.', 'info');
           } else {
             showToast('A varredura manual é executada na aba Actions do GitHub.', 'info');
           }
@@ -2534,30 +2312,12 @@
         el.scanBtn.disabled = true;
         try {
           const res = await fetchJson('/api/scan', { method: 'POST' });
-          if (res.alreadyRunning) {
-            showToast(res.message || 'Já existe uma varredura em andamento.', 'info');
-          } else if (res.started) {
-            showToast(res.message || 'Varredura iniciada em segundo plano.', 'success');
-          } else {
-            showToast(res.message || 'Solicitação de varredura processada.', 'info');
-          }
+          showToast(res.message || 'Solicitação processada.', res.started ? 'success' : 'info');
           await loadStatus();
         } catch (err) {
           showToast(`Não foi possível iniciar a varredura: ${err.message}`, 'error');
           el.scanBtn.disabled = false;
         }
-      }
-
-      function switchTab(tabName) {
-        state.activeTab = tabName;
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          const active = btn.getAttribute('data-tab') === tabName;
-          btn.classList.toggle('active', active);
-          btn.setAttribute('aria-selected', String(active));
-        });
-        document.querySelectorAll('.tab-panel').forEach((panel) => {
-          panel.classList.toggle('active', panel.id === `panel-${tabName}`);
-        });
       }
 
       function updateModalidadeButtons(val) {
@@ -2568,18 +2328,22 @@
         });
       }
 
+      function applyInitialControls() {
+        updateThemeButton();
+        el.searchInput.value = state.query;
+        el.clearSearchBtn.classList.toggle('visible', Boolean(state.query));
+        el.porteSelect.value = state.porte;
+        el.sortSelect.value = state.sort;
+        updateModalidadeButtons(state.modalidade);
+      }
+
       function bindEvents() {
+        el.themeBtn.addEventListener('click', toggleTheme);
         el.scanBtn.addEventListener('click', triggerScan);
 
         el.refreshBtn.addEventListener('click', async () => {
           await Promise.all([loadStatus(), loadContratacoes(true), loadHistorico()]);
           showToast('Painel atualizado.', 'info');
-        });
-
-        document.querySelectorAll('.tab-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            switchTab(btn.getAttribute('data-tab'));
-          });
         });
 
         el.searchInput.addEventListener('input', (e) => {
@@ -2588,8 +2352,9 @@
           el.clearSearchBtn.classList.toggle('visible', Boolean(val));
           clearTimeout(state.debounceTimer);
           state.debounceTimer = setTimeout(() => {
+            syncUrlState();
             loadContratacoes();
-          }, 300);
+          }, 280);
         });
 
         el.clearSearchBtn.addEventListener('click', () => {
@@ -2597,6 +2362,7 @@
           el.searchInput.value = '';
           el.clearSearchBtn.classList.remove('visible');
           clearTimeout(state.debounceTimer);
+          syncUrlState();
           loadContratacoes();
           el.searchInput.focus();
         });
@@ -2607,22 +2373,26 @@
             if (state.modalidade === val) return;
             state.modalidade = val;
             updateModalidadeButtons(val);
+            syncUrlState();
             loadContratacoes();
           });
         });
 
         el.porteSelect.addEventListener('change', (e) => {
           state.porte = e.target.value;
+          syncUrlState();
           loadContratacoes();
         });
 
         el.sortSelect.addEventListener('change', (e) => {
           state.sort = e.target.value;
+          syncUrlState();
           renderOpportunities();
         });
       }
 
       async function init() {
+        applyInitialControls();
         bindEvents();
         await Promise.all([loadStatus(), loadContratacoes(), loadHistorico()]);
       }
