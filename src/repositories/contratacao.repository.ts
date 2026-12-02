@@ -65,6 +65,22 @@ export interface ScanHistoryRecord extends ScanHistoryInput {
   id: number;
 }
 
+export type ContratacaoSort = 'recentes' | 'encerramento' | 'maior_valor' | 'menor_valor';
+
+export interface ContratacaoPageResult {
+  items: ContratacaoSalva[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export type PruneStats = {
+  contratacoesExpiradas: number;
+  contratacoesAntigas: number;
+  historicoRemovido: number;
+};
+
 export interface SummaryStats {
   totalOportunidades: number;
   totalPregao: number;
@@ -76,6 +92,7 @@ export interface SummaryStats {
   novasUltimos7Dias: number;
   valorTotalAcumulado: number;
   ultimaVarredura: ScanHistoryRecord | null;
+  countsByUf: Record<string, number>;
 }
 
 interface ContratacaoRow {
@@ -215,6 +232,7 @@ export class ContratacaoRepository {
     `);
 
     this.migrateColumns();
+    this.db.exec('CREATE INDEX IF NOT EXISTS idx_contratacoes_uf ON contratacoes_notificadas(uf);');
 
     this.existsStmt = this.db.prepare(
       'SELECT 1 FROM contratacoes_notificadas WHERE numero_controle_pncp = ? LIMIT 1',
@@ -359,13 +377,18 @@ export class ContratacaoRepository {
     return row ? this.mapRow(row) : null;
   }
 
-  listForEnrichment(forceAll = false): ContratacaoSalva[] {
+  listForEnrichment(forceAll = false, limit?: number): ContratacaoSalva[] {
     const where = forceAll ? '' : 'WHERE detalhes_edital IS NULL';
-    const rows = this.db
-      .prepare(
-        `SELECT * FROM contratacoes_notificadas ${where} ORDER BY datetime(notificada_em) DESC, rowid DESC`,
-      )
-      .all() as unknown as ContratacaoRow[];
+    const orderBy =
+      "ORDER BY CASE WHEN data_encerramento IS NULL OR TRIM(data_encerramento) = '' THEN 1 ELSE 0 END ASC, datetime(replace(substr(data_encerramento, 1, 19), 'T', ' ')) ASC, COALESCE(valor_estimado, 0) DESC, rowid DESC";
+    const rows =
+      limit && limit > 0
+        ? (this.db
+            .prepare(`SELECT * FROM contratacoes_notificadas ${where} ${orderBy} LIMIT ?`)
+            .all(limit) as unknown as ContratacaoRow[])
+        : (this.db
+            .prepare(`SELECT * FROM contratacoes_notificadas ${where} ${orderBy}`)
+            .all() as unknown as ContratacaoRow[]);
     return rows.map((row) => this.mapRow(row));
   }
 
@@ -394,14 +417,122 @@ export class ContratacaoRepository {
     );
   }
 
-  listContratacoes(filters?: {
+  pruneStaleData(options?: {
+    expiredDays?: number;
+    maxAgeDays?: number;
+    historyDays?: number;
+    historyMaxRows?: number;
+  }): PruneStats {
+    const expiredDays = Math.max(0, options?.expiredDays ?? config.RETENTION_EXPIRED_DAYS);
+    const maxAgeDays = Math.max(1, options?.maxAgeDays ?? config.RETENTION_MAX_AGE_DAYS);
+    const historyDays = Math.max(1, options?.historyDays ?? config.RETENTION_HISTORY_DAYS);
+    const historyMaxRows = Math.max(5, options?.historyMaxRows ?? config.RETENTION_HISTORY_MAX_ROWS);
+
+    const nowMs = Date.now();
+    const toSqlUtc = (ms: number): string =>
+      new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+
+    const expiredCutoff = toSqlUtc(nowMs - expiredDays * 86_400_000);
+    const maxAgeCutoff = toSqlUtc(nowMs - maxAgeDays * 86_400_000);
+    const historyCutoff = toSqlUtc(nowMs - historyDays * 86_400_000);
+
+    const resExpiradas = this.db
+      .prepare(
+        `DELETE FROM contratacoes_notificadas
+         WHERE data_encerramento IS NOT NULL
+           AND TRIM(data_encerramento) != ''
+           AND datetime(replace(substr(data_encerramento, 1, 19), 'T', ' ')) < datetime(?)`,
+      )
+      .run(expiredCutoff);
+
+    const resAntigas = this.db
+      .prepare(
+        `DELETE FROM contratacoes_notificadas
+         WHERE (data_encerramento IS NULL OR TRIM(data_encerramento) = '')
+           AND datetime(replace(substr(notificada_em, 1, 19), 'T', ' ')) < datetime(?)`,
+      )
+      .run(maxAgeCutoff);
+
+    const resHistIdade = this.db
+      .prepare(
+        `DELETE FROM historico_varreduras
+         WHERE datetime(replace(substr(iniciada_em, 1, 19), 'T', ' ')) < datetime(?)`,
+      )
+      .run(historyCutoff);
+
+    const resHistExcesso = this.db
+      .prepare(
+        `DELETE FROM historico_varreduras
+         WHERE id NOT IN (
+           SELECT id FROM historico_varreduras ORDER BY id DESC LIMIT ?
+         )`,
+      )
+      .run(historyMaxRows);
+
+    const contratacoesExpiradas = Number(resExpiradas.changes ?? 0);
+    const contratacoesAntigas = Number(resAntigas.changes ?? 0);
+    const historicoRemovido =
+      Number(resHistIdade.changes ?? 0) + Number(resHistExcesso.changes ?? 0);
+
+    if (contratacoesExpiradas > 0 || contratacoesAntigas > 0 || historicoRemovido > 0) {
+      try {
+        this.db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+      } catch {
+        // Ignora caso não seja possível executar checkpoint.
+      }
+    }
+
+    return {
+      contratacoesExpiradas,
+      contratacoesAntigas,
+      historicoRemovido,
+    };
+  }
+
+  getCountsByUf(): Record<string, number> {
+    const rows = this.db
+      .prepare(
+        `SELECT UPPER(TRIM(uf)) AS uf, COUNT(*) AS total
+         FROM contratacoes_notificadas
+         WHERE uf IS NOT NULL AND TRIM(uf) != ''
+         GROUP BY UPPER(TRIM(uf))
+         ORDER BY uf ASC`,
+      )
+      .all() as unknown as Array<{ uf: string; total: number }>;
+
+    const counts: Record<string, number> = {};
+    for (const row of rows) {
+      if (row.uf) {
+        counts[row.uf] = row.total;
+      }
+    }
+    return counts;
+  }
+
+  private buildWhereClause(filters?: {
     search?: string;
     modalidade?: number;
     porte?: string;
-    limit?: number;
-  }): ContratacaoSalva[] {
+    uf?: string;
+  }): { where: string; args: Array<string | number> } {
     const conditions: string[] = [];
     const args: Array<string | number> = [];
+
+    if (filters?.uf && filters.uf.trim()) {
+      const ufTokens = filters.uf
+        .split(/[,;\s]+/)
+        .map((s) => s.trim().toUpperCase())
+        .filter((s) => /^[A-Z]{2}$/.test(s));
+
+      if (ufTokens.length === 1) {
+        conditions.push("UPPER(COALESCE(uf, '')) = ?");
+        args.push(ufTokens[0]);
+      } else if (ufTokens.length > 1) {
+        const placeholders = ufTokens.map(() => '?').join(', ');
+        conditions.push(`UPPER(COALESCE(uf, '')) IN (${placeholders})`);
+        args.push(...ufTokens);
+      }
+    }
 
     if (filters?.modalidade && Number.isInteger(filters.modalidade)) {
       conditions.push('modalidade = ?');
@@ -410,7 +541,7 @@ export class ContratacaoRepository {
 
     if (filters?.porte) {
       if (filters.porte === 'exclusiva_me_epp') {
-        conditions.push("exclusivo_me_epp = 1");
+        conditions.push('exclusivo_me_epp = 1');
       } else if (filters.porte === 'exclusiva_mei') {
         conditions.push("porte_codigo = 'EXCLUSIVA_MEI'");
       } else if (filters.porte === 'cota_me_epp') {
@@ -424,29 +555,91 @@ export class ContratacaoRepository {
 
     if (filters?.search && filters.search.trim()) {
       conditions.push(
-        '(objeto LIKE ? OR COALESCE(orgao, "") LIKE ? OR COALESCE(municipio, "") LIKE ? OR COALESCE(palavras_chave, "") LIKE ? OR COALESCE(porte_rotulo, "") LIKE ? OR COALESCE(detalhes_edital, "") LIKE ?)',
+        '(objeto LIKE ? OR COALESCE(orgao, "") LIKE ? OR COALESCE(municipio, "") LIKE ? OR COALESCE(uf, "") LIKE ? OR COALESCE(palavras_chave, "") LIKE ? OR COALESCE(porte_rotulo, "") LIKE ? OR COALESCE(detalhes_edital, "") LIKE ?)',
       );
       const pattern = `%${filters.search.trim()}%`;
-      args.push(pattern, pattern, pattern, pattern, pattern, pattern);
+      args.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern);
     }
 
-    const limit = filters?.limit ?? 500;
-    args.push(limit);
-
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    return { where, args };
+  }
+
+  private resolveOrderBy(sort?: ContratacaoSort): string {
+    switch (sort) {
+      case 'encerramento':
+        return "ORDER BY CASE WHEN data_encerramento IS NULL OR TRIM(data_encerramento) = '' THEN 1 ELSE 0 END ASC, datetime(replace(substr(data_encerramento, 1, 19), 'T', ' ')) ASC, rowid DESC";
+      case 'maior_valor':
+        return 'ORDER BY CASE WHEN valor_estimado IS NULL THEN 1 ELSE 0 END ASC, valor_estimado DESC, datetime(notificada_em) DESC, rowid DESC';
+      case 'menor_valor':
+        return 'ORDER BY CASE WHEN valor_estimado IS NULL THEN 1 ELSE 0 END ASC, valor_estimado ASC, datetime(notificada_em) DESC, rowid DESC';
+      case 'recentes':
+      default:
+        return 'ORDER BY datetime(notificada_em) DESC, rowid DESC';
+    }
+  }
+
+  listContratacoes(filters?: {
+    search?: string;
+    modalidade?: number;
+    porte?: string;
+    uf?: string;
+    sort?: ContratacaoSort;
+    limit?: number;
+  }): ContratacaoSalva[] {
+    const { where, args } = this.buildWhereClause(filters);
+    const orderBy = this.resolveOrderBy(filters?.sort);
+    const limit = filters?.limit ?? 500;
     const rows = this.db
-      .prepare(
-        `SELECT * FROM contratacoes_notificadas ${where} ORDER BY datetime(notificada_em) DESC, rowid DESC LIMIT ?`,
-      )
-      .all(...args) as unknown as ContratacaoRow[];
+      .prepare(`SELECT * FROM contratacoes_notificadas ${where} ${orderBy} LIMIT ?`)
+      .all(...args, limit) as unknown as ContratacaoRow[];
 
     return rows.map((row) => this.mapRow(row));
   }
 
-  listScanHistory(limit = 20): ScanHistoryRecord[] {
+  listContratacoesPaginated(filters?: {
+    search?: string;
+    modalidade?: number;
+    porte?: string;
+    uf?: string;
+    sort?: ContratacaoSort;
+    page?: number;
+    pageSize?: number;
+  }): ContratacaoPageResult {
+    const { where, args } = this.buildWhereClause(filters);
+    const countRow = this.db
+      .prepare(`SELECT COUNT(*) AS total FROM contratacoes_notificadas ${where}`)
+      .get(...args) as unknown as { total: number };
+
+    const total = Number(countRow?.total ?? 0);
+    const pageSize = Math.min(Math.max(Math.trunc(filters?.pageSize ?? 20), 1), 100);
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(Math.max(Math.trunc(filters?.page ?? 1), 1), totalPages);
+    const offset = (page - 1) * pageSize;
+    const orderBy = this.resolveOrderBy(filters?.sort);
+
     const rows = this.db
-      .prepare('SELECT * FROM historico_varreduras ORDER BY id DESC LIMIT ?')
-      .all(limit) as unknown as ScanHistoryRow[];
+      .prepare(`SELECT * FROM contratacoes_notificadas ${where} ${orderBy} LIMIT ? OFFSET ?`)
+      .all(...args, pageSize, offset) as unknown as ContratacaoRow[];
+
+    return {
+      items: rows.map((row) => this.mapRow(row)),
+      total,
+      page,
+      pageSize,
+      totalPages,
+    };
+  }
+
+  listScanHistory(limit = 20, uf?: string): ScanHistoryRecord[] {
+    const normalizedUf = uf && uf.trim() ? uf.trim().toUpperCase() : null;
+    const rows = normalizedUf
+      ? (this.db
+          .prepare('SELECT * FROM historico_varreduras WHERE UPPER(uf) = ? ORDER BY id DESC LIMIT ?')
+          .all(normalizedUf, limit) as unknown as ScanHistoryRow[])
+      : (this.db
+          .prepare('SELECT * FROM historico_varreduras ORDER BY id DESC LIMIT ?')
+          .all(limit) as unknown as ScanHistoryRow[]);
 
     return rows.map((row) => ({
       id: row.id,
@@ -463,10 +656,10 @@ export class ContratacaoRepository {
     }));
   }
 
-  getSummaryStats(): SummaryStats {
-    const agg = this.db
-      .prepare(
-        `SELECT
+  getSummaryStats(uf?: string): SummaryStats {
+    const normalizedUf = uf && uf.trim() ? uf.trim().toUpperCase() : undefined;
+    const whereClause = normalizedUf ? "WHERE UPPER(COALESCE(uf, '')) = ?" : '';
+    const query = `SELECT
            COUNT(*) AS total,
            SUM(CASE WHEN modalidade = 6 THEN 1 ELSE 0 END) AS pregoes,
            SUM(CASE WHEN modalidade = 8 THEN 1 ELSE 0 END) AS dispensas,
@@ -476,9 +669,10 @@ export class ContratacaoRepository {
            SUM(CASE WHEN datetime(notificada_em) >= datetime('now', '-1 day') THEN 1 ELSE 0 END) AS novas_24h,
            SUM(CASE WHEN datetime(notificada_em) >= datetime('now', '-7 days') THEN 1 ELSE 0 END) AS novas_7d,
            COALESCE(SUM(COALESCE(valor_estimado, 0)), 0) AS valor_total
-         FROM contratacoes_notificadas`,
-      )
-      .get() as unknown as {
+         FROM contratacoes_notificadas ${whereClause}`;
+
+    const stmt = this.db.prepare(query);
+    const agg = (normalizedUf ? stmt.get(normalizedUf) : stmt.get()) as unknown as {
       total: number;
       pregoes: number | null;
       dispensas: number | null;
@@ -490,7 +684,7 @@ export class ContratacaoRepository {
       valor_total: number | null;
     };
 
-    const history = this.listScanHistory(1);
+    const history = this.listScanHistory(1, normalizedUf);
 
     return {
       totalOportunidades: agg.total ?? 0,
@@ -503,6 +697,7 @@ export class ContratacaoRepository {
       novasUltimos7Dias: agg.novas_7d ?? 0,
       valorTotalAcumulado: agg.valor_total ?? 0,
       ultimaVarredura: history[0] ?? null,
+      countsByUf: this.getCountsByUf(),
     };
   }
 

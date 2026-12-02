@@ -4,7 +4,8 @@ import net from 'node:net';
 import path from 'node:path';
 import { config } from '../config/env';
 import { EXCLUDE_KEYWORDS, INCLUDE_KEYWORDS } from '../config/keywords';
-import type { ContratacaoRepository } from '../repositories/contratacao.repository';
+import { BRAZILIAN_UFS, normalizeUf, parseUfList } from '../config/ufs';
+import type { ContratacaoRepository, ContratacaoSort } from '../repositories/contratacao.repository';
 import { EditalAnalyzerService } from '../services/edital-analyzer.service';
 import { PncpClient } from '../services/pncp-client';
 import type { ScannerService } from '../services/scanner.service';
@@ -211,17 +212,40 @@ export async function startWebServer(
       }
 
       if (method === 'GET' && url.pathname === '/api/status') {
+        const ufParam = url.searchParams.get('uf')?.trim() ?? '';
+        const selectedUf = ufParam ? normalizeUf(ufParam) : null;
+        if (ufParam && !selectedUf) {
+          sendJson(res, 400, { error: `UF inválida: ${ufParam}` });
+          return;
+        }
+
+        const countsByUf = repository.getCountsByUf();
+
         sendJson(res, 200, {
           repoUrl,
           actionsUrl,
           authorLinkedInUrl,
           telegramConfigured: telegram.isConfigured(),
-          uf: config.PNCP_UF,
+          uf: selectedUf ?? config.PNCP_UF,
+          selectedUf,
+          ufs: config.PNCP_UFS,
+          availableUfs: BRAZILIAN_UFS,
+          countsByUf,
+          retention: {
+            expiredDays: config.RETENTION_EXPIRED_DAYS,
+            maxAgeDays: config.RETENTION_MAX_AGE_DAYS,
+            historyDays: config.RETENTION_HISTORY_DAYS,
+            historyMaxRows: config.RETENTION_HISTORY_MAX_ROWS,
+          },
+          scanLimits: {
+            maxPagesPerModality: config.SCAN_MAX_PAGES_PER_MODALITY,
+            maxPdfAnalysesPerRun: config.SCAN_MAX_PDF_ANALYSES_PER_RUN,
+          },
           modalidades: config.PNCP_MODALIDADES,
           cronSchedules: config.CRON_SCHEDULES,
           isScanning: scanner.isScanning(),
           progress: scanner.getProgress(),
-          summaryStats: repository.getSummaryStats(),
+          summaryStats: repository.getSummaryStats(selectedUf ?? undefined),
           keywords: {
             include: INCLUDE_KEYWORDS,
             exclude: EXCLUDE_KEYWORDS,
@@ -235,12 +259,46 @@ export async function startWebServer(
         const modalidadeParam = url.searchParams.get('modalidade');
         const modalidade = modalidadeParam ? Number(modalidadeParam) : undefined;
         const porte = url.searchParams.get('porte') ?? undefined;
-        const items = repository.listContratacoes({
+        const ufParam = url.searchParams.get('uf')?.trim() ?? '';
+        let ufFilter: string | undefined;
+        if (ufParam) {
+          try {
+            ufFilter = parseUfList(ufParam).join(',');
+          } catch (error) {
+            sendJson(res, 400, { error: error instanceof Error ? error.message : 'UF inválida' });
+            return;
+          }
+        }
+
+        const sortParam = url.searchParams.get('sort') ?? 'recentes';
+        const validSorts = new Set<ContratacaoSort>([
+          'recentes',
+          'encerramento',
+          'maior_valor',
+          'menor_valor',
+        ]);
+        const sort: ContratacaoSort = validSorts.has(sortParam as ContratacaoSort)
+          ? (sortParam as ContratacaoSort)
+          : 'recentes';
+
+        const pageParam = Number(url.searchParams.get('page') ?? '1');
+        const pageSizeParam = Number(url.searchParams.get('pageSize') ?? '20');
+        const page = Number.isFinite(pageParam) && pageParam >= 1 ? Math.trunc(pageParam) : 1;
+        const pageSize =
+          Number.isFinite(pageSizeParam) && pageSizeParam >= 1
+            ? Math.min(Math.trunc(pageSizeParam), 100)
+            : 20;
+
+        const result = repository.listContratacoesPaginated({
           search,
           modalidade: modalidade && Number.isInteger(modalidade) ? modalidade : undefined,
           porte,
+          uf: ufFilter,
+          sort,
+          page,
+          pageSize,
         });
-        sendJson(res, 200, { items, total: items.length });
+        sendJson(res, 200, result);
         return;
       }
 
@@ -276,26 +334,58 @@ export async function startWebServer(
       }
 
       if (method === 'GET' && url.pathname === '/api/historico') {
-        const items = repository.listScanHistory(25);
+        const ufParam = url.searchParams.get('uf')?.trim() ?? '';
+        const selectedUf = ufParam ? normalizeUf(ufParam) : null;
+        if (ufParam && !selectedUf) {
+          sendJson(res, 400, { error: `UF inválida: ${ufParam}` });
+          return;
+        }
+        const items = repository.listScanHistory(25, selectedUf ?? undefined);
         sendJson(res, 200, { items });
         return;
       }
 
       if (method === 'POST' && url.pathname === '/api/scan') {
-        const alreadyRunning = scanner.isScanning();
-        if (!alreadyRunning) {
-          void scanner.run().catch((error: unknown) => {
-            logger.error('Erro na varredura disparada pelo painel', {
-              reason: describeError(error),
-            });
-          });
+        const body = await readJsonBody(req);
+        let targetUfs: string[] | undefined;
+
+        if (Array.isArray(body.ufs)) {
+          const rawList = body.ufs.map((v) => String(v)).filter((v) => v.trim().length > 0);
+          if (rawList.length > 0) {
+            try {
+              targetUfs = parseUfList(rawList);
+            } catch (error) {
+              sendJson(res, 400, { error: error instanceof Error ? error.message : 'UFs inválidas' });
+              return;
+            }
+          }
+        } else if (typeof body.ufs === 'string' && body.ufs.trim()) {
+          try {
+            targetUfs = parseUfList(body.ufs);
+          } catch (error) {
+            sendJson(res, 400, { error: error instanceof Error ? error.message : 'UFs inválidas' });
+            return;
+          }
+        } else if (typeof body.uf === 'string' && body.uf.trim()) {
+          try {
+            targetUfs = parseUfList(body.uf);
+          } catch (error) {
+            sendJson(res, 400, { error: error instanceof Error ? error.message : 'UF inválida' });
+            return;
+          }
         }
-        sendJson(res, alreadyRunning ? 200 : 202, {
-          started: !alreadyRunning,
-          alreadyRunning,
-          message: alreadyRunning
-            ? 'Já existe uma varredura em andamento.'
-            : 'Varredura iniciada em segundo plano.',
+
+        const result = scanner.enqueue(targetUfs);
+        sendJson(res, result.started || result.queued ? 202 : 200, result);
+        return;
+      }
+
+      if (method === 'POST' && url.pathname === '/api/scan/cancel') {
+        const cancelled = scanner.cancel();
+        sendJson(res, 200, {
+          ok: true,
+          cancelled,
+          message: cancelled ? 'Varredura cancelada.' : 'Nenhuma varredura em andamento.',
         });
         return;
       }

@@ -6,6 +6,12 @@ on:
     - cron: '30 11 * * *'
     - cron: '30 17 * * *'
   workflow_dispatch:
+    inputs:
+      ufs:
+        description: 'UFs separadas por vírgula (ex: PB,PE,RN) ou ALL. Vazio usa vars.PNCP_UFS / vars.PNCP_UF.'
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: write
@@ -55,6 +61,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PNCP_UF: ${{ vars.PNCP_UF || 'PB' }}
+          PNCP_UFS: ${{ inputs.ufs || vars.PNCP_UFS || vars.PNCP_UF || 'PB' }}
           PNCP_MODALIDADES: ${{ vars.PNCP_MODALIDADES || '6,8' }}
           PNCP_DATA_FINAL_DAYS: ${{ vars.PNCP_DATA_FINAL_DAYS || '90' }}
           TZ: America/Recife
@@ -69,6 +76,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PNCP_UF: ${{ vars.PNCP_UF || 'PB' }}
+          PNCP_UFS: ${{ inputs.ufs || vars.PNCP_UFS || vars.PNCP_UF || 'PB' }}
           PNCP_MODALIDADES: ${{ vars.PNCP_MODALIDADES || '6,8' }}
           TZ: America/Recife
           DATABASE_PATH: ./data/radar.db

@@ -365,22 +365,53 @@
     .scan-progress-box {
       display: none;
       margin-top: .85rem;
-      padding-top: .75rem;
-      border-top: 1px solid var(--ink);
+      padding: .75rem .8rem .7rem;
+      border-top: 2px solid var(--red);
+      border-left: 3px solid var(--red);
+      background: color-mix(in srgb, var(--red) 7%, var(--paper-sheet));
     }
     .scan-progress-box.active { display: block; }
     .progress-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
       font-family: var(--mono);
       font-size: .74rem;
-      color: var(--ink-2);
-      margin-bottom: .35rem;
+      color: var(--ink);
+      margin-bottom: .4rem;
       font-variant-numeric: tabular-nums;
     }
+    .scan-dot-live {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      margin-right: .38rem;
+      vertical-align: 1px;
+      animation: scan-pulse 1.2s ease-in-out infinite;
+    }
+    @keyframes scan-pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.8); }
+    }
+    .scan-cancel-link {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--red);
+      font-family: var(--mono);
+      font-size: .72rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .scan-cancel-link:hover { color: var(--red-dk); }
     .bar {
       height: 10px;
-      border: 1px solid var(--ink);
+      border: 1px solid var(--red);
       background: var(--paper);
       position: relative;
       overflow: hidden;
@@ -389,8 +420,19 @@
       position: absolute;
       inset: 0 auto 0 0;
       width: 42%;
-      background: repeating-linear-gradient(135deg, var(--ink) 0 4px, var(--ink-2) 4px 8px);
+      background: repeating-linear-gradient(135deg, var(--red) 0 4px, var(--red-dk) 4px 8px);
       animation: bar-slide 1.5s ease-in-out infinite;
+    }
+    .empty-box.scanning-box {
+      border-left: 4px solid var(--red);
+      background: color-mix(in srgb, var(--red) 7%, var(--paper-sheet));
+    }
+    .empty-box.scanning-box h3 {
+      color: var(--red);
+    }
+    .empty-box.scanning-box .bar {
+      max-width: 420px;
+      margin: .75rem 0 1rem;
     }
     @keyframes bar-slide {
       0% { transform: translateX(-100%); }
@@ -465,10 +507,10 @@
     /* ---------- filters ---------- */
     .filter-bar {
       display: grid;
-      grid-template-columns: minmax(220px, 1.5fr) auto minmax(185px, auto) minmax(185px, auto);
+      grid-template-columns: minmax(200px, 1.4fr) minmax(175px, auto) auto minmax(175px, auto) minmax(170px, auto);
       gap: .6rem;
       align-items: center;
-      margin-bottom: .9rem;
+      margin-bottom: .75rem;
     }
     .search-wrap { position: relative; min-width: 0; }
     .input-field, .select-field {
@@ -522,6 +564,109 @@
     }
     .seg-btn:last-child { border-right: 0; }
     .seg-btn.active { background: var(--ink); color: var(--paper); }
+
+    .scope-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem 1rem;
+      margin-bottom: .85rem;
+    }
+    .uf-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .4rem;
+    }
+    .uf-pills-label {
+      font-family: var(--mono);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--ink-3);
+      margin-right: .2rem;
+    }
+    .uf-pill {
+      padding: .24rem .62rem;
+      border: 1px solid var(--rule);
+      background: var(--paper-input);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .uf-pill:hover { border-color: var(--ink); color: var(--ink); }
+    .uf-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .65rem 1rem;
+      padding: .78rem 1.2rem;
+      border-top: 1px solid var(--rule);
+      background: var(--paper-sheet);
+      font-family: var(--mono);
+      font-size: .76rem;
+    }
+    .page-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .3rem;
+    }
+    .page-btn {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 .55rem;
+      border: 1px solid var(--rule);
+      background: var(--paper-input);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: .74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .page-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--paper);
+    }
+    .page-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+    .page-ellipsis {
+      padding: 0 .25rem;
+      color: var(--ink-3);
+    }
+    .page-size-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--ink-2);
+    }
+    .page-size-select {
+      min-height: 30px;
+      padding: .2rem .45rem;
+      font-family: var(--mono);
+      font-size: .74rem;
+      background: var(--paper-input);
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      border-radius: 0;
+    }
 
     /* ---------- thread board ---------- */
     .board { border: 1px solid var(--ink); background: var(--paper-board); }
@@ -1121,13 +1266,20 @@
                 <td>Fontes ativas</td>
                 <td id="sheetSources">PNCP (multiportal)</td>
               </tr>
+              <tr>
+                <td>Retenção local</td>
+                <td id="sheetRetention">Somente abertos · hist. 30d</td>
+              </tr>
             </tbody>
           </table>
 
           <div class="scan-progress-box" id="scanBanner" aria-live="polite">
             <div class="progress-row">
-              <span id="progLabel">Varredura em andamento…</span>
-              <span id="progStats">0 analisadas · 0 novas</span>
+              <span><span class="scan-dot-live" aria-hidden="true"></span><span id="progLabel">Varredura em andamento…</span></span>
+              <span>
+                <span id="progStats">0 analisadas · 0 novas</span>
+                · <button type="button" class="scan-cancel-link" id="cancelScanBtn">Cancelar</button>
+              </span>
             </div>
             <div class="bar" aria-hidden="true"><i></i></div>
           </div>
@@ -1185,6 +1337,10 @@
             <button type="button" class="clear-search" id="clearSearchBtn" title="Limpar busca" aria-label="Limpar busca">×</button>
           </div>
 
+          <select id="ufSelect" name="uf" class="select-field" aria-label="Selecionar Estado (UF)">
+            <option value="">Todos os Estados (Brasil)</option>
+          </select>
+
           <div class="segmented" role="group" aria-label="Modalidade">
             <button type="button" class="seg-btn active" data-modalidade="" aria-pressed="true">Todas</button>
             <button type="button" class="seg-btn" data-modalidade="6" aria-pressed="false">Pregão</button>
@@ -1208,6 +1364,10 @@
           </select>
         </div>
 
+        <div class="scope-bar" id="scopeBar">
+          <div class="uf-pills" id="ufPills"></div>
+        </div>
+
         <div class="board" role="region" aria-label="Lista de oportunidades">
           <div class="board-head">
             <span>Edital / Órgão / Requisitos</span>
@@ -1215,6 +1375,7 @@
             <span>Encerramento</span>
           </div>
           <div id="opportunitiesContainer"></div>
+          <div class="pagination-bar" id="paginationBar" style="display:none;"></div>
           <div class="board-foot">
             <span id="resultsCountText">Carregando oportunidades…</span>
             <span>Fonte oficial: <a href="https://pncp.gov.br/app/editais" target="_blank" rel="noopener noreferrer">pncp.gov.br</a></span>
@@ -1323,6 +1484,7 @@
       const VALID_SORTS = new Set(['recentes', 'maior_valor', 'menor_valor', 'encerramento']);
       const VALID_PORTES = new Set(['', 'exclusiva_me_epp', 'exclusiva_mei', 'cota_me_epp', 'ampla', 'aceita_mei']);
       const VALID_MODALIDADES = new Set(['', '6', '8']);
+      const VALID_PAGE_SIZES = new Set([10, 20, 50]);
 
       function readInitialUrlState() {
         try {
@@ -1331,14 +1493,26 @@
           const porte = sp.get('porte') || '';
           const sort = sp.get('sort') || 'recentes';
           const q = sp.get('q') || '';
+          const pageRaw = Number(sp.get('page') || '1');
+          const page = Number.isInteger(pageRaw) && pageRaw >= 1 ? pageRaw : 1;
+          const pageSizeRaw = Number(sp.get('pageSize') || '20');
+          const pageSize = VALID_PAGE_SIZES.has(pageSizeRaw) ? pageSizeRaw : 20;
+          let uf = (sp.get('uf') || '').trim().toUpperCase();
+          if (!/^[A-Z]{2}$/.test(uf)) {
+            const storedUf = (window.localStorage.getItem('radar_selected_uf') || '').trim().toUpperCase();
+            uf = /^[A-Z]{2}$/.test(storedUf) ? storedUf : '';
+          }
           return {
+            uf,
             modalidade: VALID_MODALIDADES.has(mod) ? mod : '',
             porte: VALID_PORTES.has(porte) ? porte : '',
             sort: VALID_SORTS.has(sort) ? sort : 'recentes',
-            query: q
+            query: q,
+            page,
+            pageSize
           };
         } catch (_) {
-          return { modalidade: '', porte: '', sort: 'recentes', query: '' };
+          return { uf: '', modalidade: '', porte: '', sort: 'recentes', query: '', page: 1, pageSize: 20 };
         }
       }
 
@@ -1348,13 +1522,23 @@
         status: null,
         items: [],
         allStaticItems: [],
+        staticByUfCache: {},
+        allStaticHistory: [],
         total: 0,
+        page: initial.page,
+        pageSize: initial.pageSize,
+        totalPages: 1,
         history: [],
+        uf: initial.uf,
+        availableUfs: [],
+        countsByUf: {},
         query: initial.query,
         modalidade: initial.modalidade,
         porte: initial.porte,
         sort: initial.sort,
         wasScanning: false,
+        lastScanNovas: 0,
+        lastObservedUfCount: 0,
         pollTimer: null,
         debounceTimer: null,
         loadingItems: true,
@@ -1364,13 +1548,22 @@
       function syncUrlState() {
         try {
           const sp = new URLSearchParams();
+          if (state.uf) sp.set('uf', state.uf);
           if (state.query.trim()) sp.set('q', state.query.trim());
           if (state.modalidade) sp.set('modalidade', state.modalidade);
           if (state.porte) sp.set('porte', state.porte);
           if (state.sort && state.sort !== 'recentes') sp.set('sort', state.sort);
+          if (state.page > 1) sp.set('page', String(state.page));
+          if (state.pageSize !== 20) sp.set('pageSize', String(state.pageSize));
           const qs = sp.toString();
           const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
           window.history.replaceState(null, '', next);
+
+          if (state.uf) {
+            window.localStorage.setItem('radar_selected_uf', state.uf);
+          } else {
+            window.localStorage.removeItem('radar_selected_uf');
+          }
         } catch (_) {}
       }
 
@@ -1401,10 +1594,12 @@
         sheetExclusivas: document.getElementById('sheetExclusivas'),
         sheetAnalisados: document.getElementById('sheetAnalisados'),
         sheetCron: document.getElementById('sheetCron'),
+        sheetRetention: document.getElementById('sheetRetention'),
         sheetActionsLink: document.getElementById('sheetActionsLink'),
         scanBanner: document.getElementById('scanBanner'),
         progLabel: document.getElementById('progLabel'),
         progStats: document.getElementById('progStats'),
+        cancelScanBtn: document.getElementById('cancelScanBtn'),
         kpiTotal: document.getElementById('kpiTotal'),
         kpiTotalSub: document.getElementById('kpiTotalSub'),
         kpiMod: document.getElementById('kpiMod'),
@@ -1412,6 +1607,9 @@
         kpiRecent: document.getElementById('kpiRecent'),
         searchInput: document.getElementById('searchInput'),
         clearSearchBtn: document.getElementById('clearSearchBtn'),
+        ufSelect: document.getElementById('ufSelect'),
+        ufPills: document.getElementById('ufPills'),
+        paginationBar: document.getElementById('paginationBar'),
         porteSelect: document.getElementById('porteSelect'),
         sortSelect: document.getElementById('sortSelect'),
         resultsCountText: document.getElementById('resultsCountText'),
@@ -1547,16 +1745,143 @@
           let errMsg = `Erro HTTP ${resp.status}`;
           try {
             const body = await resp.json();
-            if (body && body.message) errMsg = body.message;
+            if (body && (body.error || body.message)) errMsg = body.error || body.message;
           } catch (_) {}
           throw new Error(errMsg);
         }
         return resp.json();
       }
 
+      function getUfName(sigla) {
+        if (!sigla) return 'Brasil';
+        const upper = String(sigla).trim().toUpperCase();
+        const found = state.availableUfs.find(u => u.sigla === upper);
+        return found ? found.nome : upper;
+      }
+
+      function renderUfControls() {
+        const available = Array.isArray(state.availableUfs) ? state.availableUfs : [];
+        const counts = state.countsByUf || {};
+        const totalAll = Object.values(counts).reduce((acc, n) => acc + Number(n || 0), 0);
+
+        if (el.ufSelect) {
+          const allLabel = totalAll > 0
+            ? `Todos os Estados (${intFormatter.format(totalAll)})`
+            : 'Todos os Estados (Brasil)';
+          const optionsHtml = [
+            `<option value="">${escapeHtml(allLabel)}</option>`,
+            ...available.map((item) => {
+              const c = Number(counts[item.sigla] || 0);
+              const suffix = c > 0 ? ` (${intFormatter.format(c)})` : '';
+              return `<option value="${escapeHtml(item.sigla)}">${escapeHtml(item.sigla)} — ${escapeHtml(item.nome)}${escapeHtml(suffix)}</option>`;
+            })
+          ].join('');
+          el.ufSelect.innerHTML = optionsHtml;
+          el.ufSelect.value = state.uf || '';
+        }
+
+        if (el.ufPills) {
+          const statesWithData = Object.entries(counts)
+            .filter(([, count]) => Number(count) > 0)
+            .sort((a, b) => Number(b[1]) - Number(a[1]) || a[0].localeCompare(b[0]));
+
+          if (statesWithData.length > 0) {
+            const pillsHtml = [
+              '<span class="uf-pills-label">Estados com editais:</span>',
+              `<button type="button" class="uf-pill ${!state.uf ? 'active' : ''}" data-uf-pill="">Todos (${intFormatter.format(totalAll)})</button>`,
+              ...statesWithData.map(([sigla, count]) =>
+                `<button type="button" class="uf-pill ${state.uf === sigla ? 'active' : ''}" data-uf-pill="${escapeHtml(sigla)}" title="${escapeHtml(getUfName(sigla))}">${escapeHtml(sigla)} (${intFormatter.format(count)})</button>`
+              )
+            ].join('');
+            el.ufPills.innerHTML = pillsHtml;
+
+            el.ufPills.querySelectorAll('[data-uf-pill]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const nextUf = btn.getAttribute('data-uf-pill') || '';
+                if (state.uf === nextUf) return;
+                handleUfChange(nextUf);
+              });
+            });
+          } else {
+            el.ufPills.innerHTML = '<span class="uf-pills-label">Nenhum edital armazenado</span>';
+          }
+        }
+      }
+
+      function computeStaticStats(ufFilter) {
+        const baseItems = ufFilter
+          ? state.allStaticItems.filter(it => String(it.uf || '').toUpperCase() === ufFilter)
+          : state.allStaticItems;
+        const baseHistory = ufFilter
+          ? state.allStaticHistory.filter(h => String(h.uf || '').toUpperCase() === ufFilter)
+          : state.allStaticHistory;
+
+        const nowMs = Date.now();
+        let totalPregao = 0;
+        let totalDispensa = 0;
+        let totalExclusivaMeEpp = 0;
+        let totalAnalisadasEdital = 0;
+        let novasUltimas24h = 0;
+        let novasUltimos7Dias = 0;
+        let valorTotalAcumulado = 0;
+
+        for (const it of baseItems) {
+          const mod = Number(it.modalidade);
+          if (mod === 6) totalPregao += 1;
+          if (mod === 8) totalDispensa += 1;
+          if (it.exclusivoMeEpp) totalExclusivaMeEpp += 1;
+          if (it.detalhesEdital) totalAnalisadasEdital += 1;
+          if (it.valorEstimado !== null && it.valorEstimado !== undefined && !Number.isNaN(Number(it.valorEstimado))) {
+            valorTotalAcumulado += Number(it.valorEstimado);
+          }
+          if (it.notificadaEm) {
+            const ts = Date.parse(String(it.notificadaEm).replace(' ', 'T') + (String(it.notificadaEm).includes('Z') ? '' : 'Z'));
+            if (!Number.isNaN(ts)) {
+              const ageMs = nowMs - ts;
+              if (ageMs <= 86_400_000) novasUltimas24h += 1;
+              if (ageMs <= 7 * 86_400_000) novasUltimos7Dias += 1;
+            }
+          }
+        }
+
+        return {
+          totalOportunidades: baseItems.length,
+          totalPregao,
+          totalDispensa,
+          totalExclusivaMeEpp,
+          totalAnalisadasEdital,
+          novasUltimas24h,
+          novasUltimos7Dias,
+          valorTotalAcumulado,
+          ultimaVarredura: baseHistory[0] || null
+        };
+      }
+
+      function getScanScopeState() {
+        const s = state.status;
+        const isScanning = Boolean(s && s.isScanning);
+        const p = (s && s.progress) || {};
+        const ufAtual = p.ufAtual ? String(p.ufAtual).toUpperCase() : null;
+        const queuedUfs = Array.isArray(p.queuedUfs)
+          ? p.queuedUfs.map(u => String(u).toUpperCase())
+          : [];
+        const selected = state.uf ? state.uf.toUpperCase() : '';
+        const isSelectedActive = Boolean(isScanning && (!selected || ufAtual === selected));
+        const isSelectedQueued = Boolean(isScanning && selected && queuedUfs.includes(selected));
+        return { isScanning, p, ufAtual, queuedUfs, selected, isSelectedActive, isSelectedQueued };
+      }
+
       function renderStatus() {
         const s = state.status;
         if (!s) return;
+
+        if (Array.isArray(s.availableUfs) && s.availableUfs.length > 0) {
+          state.availableUfs = s.availableUfs;
+        }
+        if (s.countsByUf && typeof s.countsByUf === 'object') {
+          state.countsByUf = s.countsByUf;
+        }
+        renderUfControls();
 
         const safeRepo = sanitizeHttpUrl(s.repoUrl) || 'https://github.com/talinpk/radar-licitacoes-pb';
         const safeActions = sanitizeHttpUrl(s.actionsUrl) || `${safeRepo}/actions/workflows/radar.yml`;
@@ -1575,17 +1900,35 @@
           el.linkedinWrap.textContent = '';
         }
 
-        const uf = s.uf || 'BR';
-        el.stripScope.innerHTML = `Brasil · Coleta ativa (<b>${escapeHtml(uf)}</b>)`;
-        el.sheetRef.textContent = `BRASIL · TI (${uf})`;
-        el.heroKicker.textContent = `COMPRAS PÚBLICAS DE TI · BRASIL · MEI · ME · EPP`;
+        const configuredUfs = Array.isArray(s.ufs) && s.ufs.length > 0 ? s.ufs : [s.uf || 'PB'];
+        const configuredLabel = configuredUfs.length === 27 ? 'Brasil (27 UFs)' : configuredUfs.join(', ');
+        if (state.uf) {
+          const nomeEstado = getUfName(state.uf);
+          el.stripScope.innerHTML = `Estado: <b>${escapeHtml(nomeEstado)} (${escapeHtml(state.uf)})</b> · Base: ${escapeHtml(configuredLabel)}`;
+          el.sheetRef.textContent = `${escapeHtml(state.uf)} · TI`;
+          el.heroKicker.textContent = `COMPRAS PÚBLICAS DE TI · ${escapeHtml(nomeEstado.toUpperCase())} (${escapeHtml(state.uf)}) · MEI · ME · EPP`;
+        } else {
+          el.stripScope.innerHTML = `Brasil · Coleta ativa (<b>${escapeHtml(configuredLabel)}</b>)`;
+          el.sheetRef.textContent = `BRASIL · TI (${escapeHtml(configuredLabel)})`;
+          el.heroKicker.textContent = 'COMPRAS PÚBLICAS DE TI · BRASIL · MEI · ME · EPP';
+        }
+
+        if (el.sheetRetention && s.retention) {
+          const exp = Number(s.retention.expiredDays ?? 0);
+          const histDays = Number(s.retention.historyDays ?? 30);
+          el.sheetRetention.textContent = exp === 0
+            ? `Somente abertos · hist. ${histDays}d`
+            : `Vencidos ${exp}d · hist. ${histDays}d`;
+        }
 
         const crons = Array.isArray(s.cronSchedules) && s.cronSchedules.length > 0
           ? s.cronSchedules.join(', ')
           : 'Manual';
         el.sheetCron.textContent = `${crons} (Recife)`;
 
-        const stats = s.summaryStats || {};
+        const stats = isStaticMode && state.allStaticItems.length > 0
+          ? computeStaticStats(state.uf)
+          : (s.summaryStats || {});
         const total = Number(stats.totalOportunidades ?? 0);
         const excl = Number(stats.totalExclusivaMeEpp ?? 0);
         const analisadas = Number(stats.totalAnalisadasEdital ?? 0);
@@ -1608,11 +1951,13 @@
         if (stats.ultimaVarredura) {
           const last = stats.ultimaVarredura;
           const human = formatHumanScanTime(last.concluidaEm || last.iniciadaEm);
-          el.stripLastScan.textContent = `Última varredura feita ${human}`;
+          el.stripLastScan.textContent = `Última varredura (${last.uf || configuredLabel}) feita ${human}`;
           el.sheetLastScan.textContent = `${human} (${formatDuration(last.duracaoMs)})`;
           el.stripDot.className = 'dot';
         } else {
-          el.stripLastScan.textContent = 'Nenhuma varredura concluída ainda';
+          el.stripLastScan.textContent = state.uf
+            ? `Nenhuma varredura concluída para ${state.uf}`
+            : 'Nenhuma varredura concluída ainda';
           el.sheetLastScan.textContent = 'Nenhuma';
           el.stripDot.className = 'dot off';
         }
@@ -1625,19 +1970,35 @@
           return;
         }
 
-        const isScanning = Boolean(s.isScanning);
-        el.scanBtn.disabled = isScanning;
-        if (isScanning) {
-          el.scanBtnLabel.textContent = 'Varrendo PNCP…';
+        const scan = getScanScopeState();
+        el.scanBtn.disabled = scan.isSelectedActive || scan.isSelectedQueued;
+
+        if (scan.isScanning) {
           el.scanBanner.classList.add('active');
-          const p = s.progress || {};
+          const p = scan.p;
+          const ufPrefix = scan.ufAtual
+            ? (p.ufTotal > 1 ? `${scan.ufAtual} (${p.ufIndice || 1}/${p.ufTotal}) · ` : `${scan.ufAtual} · `)
+            : '';
+          const filaTxt = scan.queuedUfs.length > 0 ? ` · fila: ${scan.queuedUfs.join(', ')}` : '';
           const modTxt = p.modalidadeAtual !== null && p.modalidadeAtual !== undefined
-            ? `Mod. ${p.modalidadeAtual} · pág. ${intFormatter.format(p.paginaAtual ?? 0)}`
-            : 'Inicializando…';
+            ? `${ufPrefix}Mod. ${p.modalidadeAtual} · pág. ${intFormatter.format(p.paginaAtual ?? 0)}${filaTxt}`
+            : `${ufPrefix}Inicializando…${filaTxt}`;
           el.progLabel.textContent = modTxt;
           el.progStats.textContent = `${intFormatter.format(p.analisadas ?? 0)} analisadas · ${intFormatter.format(p.novas ?? 0)} novas`;
+
+          if (scan.selected) {
+            if (scan.isSelectedActive) {
+              el.scanBtnLabel.textContent = `Varrendo ${scan.selected}…`;
+            } else if (scan.isSelectedQueued) {
+              el.scanBtnLabel.textContent = `${scan.selected} na fila…`;
+            } else {
+              el.scanBtnLabel.textContent = `Enfileirar ${scan.selected}`;
+            }
+          } else {
+            el.scanBtnLabel.textContent = `Varrendo ${scan.ufAtual || 'PNCP'}…`;
+          }
         } else {
-          el.scanBtnLabel.textContent = 'Executar Varredura';
+          el.scanBtnLabel.textContent = state.uf ? `Varrer ${state.uf}` : 'Executar Varredura';
           el.scanBanner.classList.remove('active');
         }
 
@@ -1695,6 +2056,86 @@
         return 'Informativo';
       }
 
+      function buildPaginationPages(current, total) {
+        if (total <= 7) {
+          return Array.from({ length: total }, (_, idx) => idx + 1);
+        }
+        const pages = [1];
+        const start = Math.max(2, current - 1);
+        const end = Math.min(total - 1, current + 1);
+        if (start > 2) pages.push('…');
+        for (let p = start; p <= end; p += 1) pages.push(p);
+        if (end < total - 1) pages.push('…');
+        pages.push(total);
+        return pages;
+      }
+
+      function renderPagination() {
+        if (!el.paginationBar) return;
+        const total = Number(state.total ?? 0);
+        if (total === 0 && state.items.length === 0) {
+          el.paginationBar.style.display = 'none';
+          el.paginationBar.innerHTML = '';
+          return;
+        }
+
+        const totalPages = Math.max(1, Number(state.totalPages ?? 1));
+        const current = Math.min(Math.max(1, Number(state.page ?? 1)), totalPages);
+        const pageTokens = buildPaginationPages(current, totalPages);
+
+        const buttonsHtml = [
+          `<button type="button" class="page-btn" data-page-target="${current - 1}" ${current <= 1 ? 'disabled' : ''}>Anterior</button>`,
+          ...pageTokens.map((tok) =>
+            tok === '…'
+              ? '<span class="page-ellipsis" aria-hidden="true">…</span>'
+              : `<button type="button" class="page-btn ${tok === current ? 'active' : ''}" data-page-target="${tok}" ${tok === current ? 'aria-current="page"' : ''}>${tok}</button>`
+          ),
+          `<button type="button" class="page-btn" data-page-target="${current + 1}" ${current >= totalPages ? 'disabled' : ''}>Próxima</button>`
+        ].join('');
+
+        el.paginationBar.style.display = 'flex';
+        el.paginationBar.innerHTML = `
+          <div class="page-controls" role="navigation" aria-label="Paginação de oportunidades">
+            ${buttonsHtml}
+          </div>
+          <div class="page-size-wrap">
+            <span>Página ${intFormatter.format(current)} de ${intFormatter.format(totalPages)}</span>
+            <label for="pageSizeSelect">Por página:</label>
+            <select id="pageSizeSelect" class="page-size-select" aria-label="Itens por página">
+              <option value="10" ${state.pageSize === 10 ? 'selected' : ''}>10</option>
+              <option value="20" ${state.pageSize === 20 ? 'selected' : ''}>20</option>
+              <option value="50" ${state.pageSize === 50 ? 'selected' : ''}>50</option>
+            </select>
+          </div>
+        `;
+
+        el.paginationBar.querySelectorAll('[data-page-target]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetPage = Number(btn.getAttribute('data-page-target'));
+            if (!Number.isInteger(targetPage) || targetPage < 1 || targetPage > totalPages || targetPage === state.page) {
+              return;
+            }
+            state.page = targetPage;
+            syncUrlState();
+            loadContratacoes();
+            const section = document.getElementById('editais');
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+
+        const pageSizeSelect = document.getElementById('pageSizeSelect');
+        if (pageSizeSelect) {
+          pageSizeSelect.addEventListener('change', (e) => {
+            const nextSize = Number(e.target.value);
+            if (!VALID_PAGE_SIZES.has(nextSize) || nextSize === state.pageSize) return;
+            state.pageSize = nextSize;
+            state.page = 1;
+            syncUrlState();
+            loadContratacoes();
+          });
+        }
+      }
+
       function renderOpportunities() {
         if (state.loadingItems && state.items.length === 0) {
           el.resultsCountText.textContent = 'Carregando oportunidades…';
@@ -1704,6 +2145,7 @@
               <p>Consultando editais armazenados.</p>
             </div>
           `;
+          if (el.paginationBar) el.paginationBar.style.display = 'none';
           return;
         }
 
@@ -1716,27 +2158,38 @@
               <button type="button" class="btn sm" id="retryItemsBtn">Tentar novamente</button>
             </div>
           `;
+          if (el.paginationBar) el.paginationBar.style.display = 'none';
           const retryBtn = document.getElementById('retryItemsBtn');
           if (retryBtn) retryBtn.addEventListener('click', () => loadContratacoes());
           return;
         }
 
-        const sorted = sortItems(state.items);
+        const displayItems = state.items;
         const hasFilters = Boolean(state.query.trim() || state.modalidade || state.porte);
-        const isScanning = Boolean(state.status && state.status.isScanning);
+        const scan = getScanScopeState();
 
-        el.resultsCountText.textContent =
-          `${intFormatter.format(sorted.length)} ${pluralize(sorted.length, 'oportunidade exibida', 'oportunidades exibidas')}` +
-          (state.total > sorted.length ? ` (de ${intFormatter.format(state.total)} no total)` : '');
+        if (displayItems.length === 0) {
+          el.resultsCountText.textContent = '0 oportunidades exibidas';
+          if (el.paginationBar) el.paginationBar.style.display = 'none';
 
-        if (sorted.length === 0) {
-          if (isScanning && !hasFilters) {
+          if ((scan.isSelectedActive || scan.isSelectedQueued) && !hasFilters) {
+            const ufLabel = scan.selected ? `${getUfName(scan.selected)} (${scan.selected})` : 'PNCP';
+            const title = scan.isSelectedQueued
+              ? `${ufLabel} na fila de varredura…`
+              : `Varredura em andamento — ${ufLabel}`;
+            const desc = scan.isSelectedQueued
+              ? `Aguardando conclusão de ${escapeHtml(scan.ufAtual || 'outra UF')}. Os editais aparecerão automaticamente aqui assim que encontrados.`
+              : `Buscando e analisando licitações de TI no PNCP (${intFormatter.format(scan.p.analisadas ?? 0)} analisadas · ${intFormatter.format(scan.p.novas ?? 0)} novas). Os editais aparecem automaticamente assim que salvos.`;
             el.opportunitiesContainer.innerHTML = `
-              <div class="empty-box">
-                <h3>Primeira varredura em andamento…</h3>
-                <p>Buscando e filtrando licitações de TI no PNCP.</p>
+              <div class="empty-box scanning-box">
+                <h3><span class="scan-dot-live" aria-hidden="true"></span>${escapeHtml(title)}</h3>
+                <p>${desc}</p>
+                <div class="bar" aria-hidden="true"><i></i></div>
+                <button type="button" class="btn ghost sm" id="cancelScanInlineBtn">Cancelar varredura</button>
               </div>
             `;
+            const cancelInlineBtn = document.getElementById('cancelScanInlineBtn');
+            if (cancelInlineBtn) cancelInlineBtn.addEventListener('click', cancelScan);
             return;
           }
 
@@ -1754,6 +2207,7 @@
                 state.query = '';
                 state.modalidade = '';
                 state.porte = '';
+                state.page = 1;
                 el.searchInput.value = '';
                 el.porteSelect.value = '';
                 el.clearSearchBtn.classList.remove('visible');
@@ -1765,17 +2219,41 @@
             return;
           }
 
+          if (state.uf && !isStaticMode) {
+            const ufNome = getUfName(state.uf);
+            const btnLabel = scan.isScanning
+              ? `Adicionar ${escapeHtml(ufNome)} (${escapeHtml(state.uf)}) à fila`
+              : `Varrer ${escapeHtml(ufNome)} (${escapeHtml(state.uf)}) agora`;
+            el.opportunitiesContainer.innerHTML = `
+              <div class="empty-box">
+                <h3>Nenhuma oportunidade em aberto para ${escapeHtml(ufNome)} (${escapeHtml(state.uf)})</h3>
+                <p>A base local mantém apenas editais em aberto dos estados monitorados e remove vencidos automaticamente. Clique abaixo para varrer ${escapeHtml(ufNome)} no PNCP.</p>
+                <button type="button" class="btn red sm" id="emptyScanUfBtn">${btnLabel}</button>
+              </div>
+            `;
+            const scanBtn = document.getElementById('emptyScanUfBtn');
+            if (scanBtn) scanBtn.addEventListener('click', triggerScan);
+            return;
+          }
+
           el.opportunitiesContainer.innerHTML = `
             <div class="empty-box">
               <h3>Nenhuma oportunidade registrada ainda</h3>
-              <p>Execute uma varredura para consultar o PNCP.</p>
+              <p>${state.uf
+                ? `Nenhuma oportunidade em aberto para ${escapeHtml(getUfName(state.uf))} (${escapeHtml(state.uf)}) na base exportada.`
+                : 'Execute uma varredura para consultar o PNCP.'}</p>
             </div>
           `;
           return;
         }
 
+        const startIdx = (state.page - 1) * state.pageSize + 1;
+        const endIdx = startIdx + displayItems.length - 1;
+        el.resultsCountText.textContent =
+          `Mostrando ${intFormatter.format(startIdx)}–${intFormatter.format(endIdx)} de ${intFormatter.format(state.total)} ${pluralize(state.total, 'oportunidade', 'oportunidades')}`;
+
         const nowMs = Date.now();
-        const html = sorted.map((item) => {
+        const html = displayItems.map((item) => {
           const modNum = Number(item.modalidade);
           const marque = modNum === 6 ? 'PE' : modNum === 8 ? 'DE' : `M${modNum || '?'}`;
           const marqueClass = modNum === 8 ? 'de' : 'pe';
@@ -2057,6 +2535,7 @@
         }).join('');
 
         el.opportunitiesContainer.innerHTML = html;
+        renderPagination();
 
         el.opportunitiesContainer.querySelectorAll('.reanalyze-btn').forEach((btn) => {
           btn.addEventListener('click', async () => {
@@ -2183,7 +2662,8 @@
       }
 
       function updatePolling() {
-        const isScanning = Boolean(state.status && state.status.isScanning);
+        const s = state.status;
+        const isScanning = Boolean(s && s.isScanning);
 
         if (isScanning && !state.pollTimer) {
           state.pollTimer = setInterval(async () => {
@@ -2194,7 +2674,23 @@
           state.pollTimer = null;
         }
 
+        if (isScanning) {
+          const currentNovas = Number((s && s.progress && s.progress.novas) ?? 0);
+          const currentUfCount = state.uf
+            ? Number((state.countsByUf && state.countsByUf[state.uf]) ?? 0)
+            : Number((s && s.summaryStats && s.summaryStats.totalOportunidades) ?? 0);
+
+          if (currentNovas > state.lastScanNovas || currentUfCount > state.lastObservedUfCount) {
+            state.lastScanNovas = currentNovas;
+            state.lastObservedUfCount = currentUfCount;
+            loadContratacoes(true);
+            loadHistorico();
+          }
+        }
+
         if (state.wasScanning && !isScanning) {
+          state.lastScanNovas = 0;
+          state.lastObservedUfCount = 0;
           showToast('Varredura concluída. Atualizando oportunidades.', 'success');
           loadContratacoes(true);
           loadHistorico();
@@ -2205,7 +2701,10 @@
 
       async function loadStatus() {
         try {
-          const url = isStaticMode ? `./data/status.json?t=${Date.now()}` : '/api/status';
+          let url = isStaticMode ? `./data/status.json?t=${Date.now()}` : '/api/status';
+          if (!isStaticMode && state.uf) {
+            url += `?uf=${encodeURIComponent(state.uf)}`;
+          }
           state.status = await fetchJson(url);
           renderStatus();
           updatePolling();
@@ -2224,16 +2723,32 @@
 
         try {
           if (isStaticMode) {
-            if (forceReload || state.allStaticItems.length === 0) {
-              const data = await fetchJson(`./data/contratacoes.json?t=${Date.now()}`);
-              state.allStaticItems = Array.isArray(data.items) ? data.items : [];
+            const ufFilter = state.uf ? state.uf.toUpperCase() : '';
+            const partitioned = Array.isArray(state.status && state.status.partitionedUfs)
+              ? state.status.partitionedUfs
+              : [];
+
+            let sourceItems;
+            if (ufFilter && partitioned.includes(ufFilter)) {
+              if (forceReload || !state.staticByUfCache[ufFilter]) {
+                const ufData = await fetchJson(`./data/ufs/${encodeURIComponent(ufFilter)}.json?t=${Date.now()}`);
+                state.staticByUfCache[ufFilter] = Array.isArray(ufData.items) ? ufData.items : [];
+              }
+              sourceItems = state.staticByUfCache[ufFilter];
+            } else {
+              if (forceReload || state.allStaticItems.length === 0) {
+                const data = await fetchJson(`./data/contratacoes.json?t=${Date.now()}`);
+                state.allStaticItems = Array.isArray(data.items) ? data.items : [];
+              }
+              sourceItems = state.allStaticItems;
             }
 
             const modFilter = state.modalidade ? Number(state.modalidade) : null;
             const porteFilter = state.porte;
             const queryNorm = normalizeSearchText(state.query.trim());
 
-            const filtered = state.allStaticItems.filter((item) => {
+            const filtered = sourceItems.filter((item) => {
+              if (ufFilter && String(item.uf || '').toUpperCase() !== ufFilter) return false;
               if (modFilter && Number(item.modalidade) !== modFilter) return false;
               if (porteFilter) {
                 const detPorte = item.detalhesEdital && item.detalhesEdital.porte ? item.detalhesEdital.porte : null;
@@ -2256,7 +2771,7 @@
                   ? det.itens.map(it => it.descricao).join(' ')
                   : '';
                 const haystack = normalizeSearchText(
-                  [item.objeto, item.orgao, item.municipio, item.cnpj, item.porteRotulo, keywordsText, reqText, itensText]
+                  [item.objeto, item.orgao, item.municipio, item.uf, item.cnpj, item.porteRotulo, keywordsText, reqText, itensText]
                     .filter(Boolean)
                     .join(' ')
                 );
@@ -2265,18 +2780,33 @@
               return true;
             });
 
-            state.items = filtered;
-            state.total = filtered.length;
+            const sorted = sortItems(filtered);
+            const total = sorted.length;
+            const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+            const page = Math.min(Math.max(1, state.page), totalPages);
+            const start = (page - 1) * state.pageSize;
+
+            state.total = total;
+            state.totalPages = totalPages;
+            state.page = page;
+            state.items = sorted.slice(start, start + state.pageSize);
+            if (state.status) renderStatus();
           } else {
             const params = new URLSearchParams();
+            if (state.uf) params.set('uf', state.uf);
             if (state.query.trim()) params.set('q', state.query.trim());
             if (state.modalidade) params.set('modalidade', state.modalidade);
             if (state.porte) params.set('porte', state.porte);
-            const qs = params.toString();
-            const url = qs ? `/api/contratacoes?${qs}` : '/api/contratacoes';
-            const data = await fetchJson(url);
+            if (state.sort) params.set('sort', state.sort);
+            params.set('page', String(state.page));
+            params.set('pageSize', String(state.pageSize));
+
+            const data = await fetchJson(`/api/contratacoes?${params.toString()}`);
             state.items = Array.isArray(data.items) ? data.items : [];
             state.total = typeof data.total === 'number' ? data.total : state.items.length;
+            state.page = typeof data.page === 'number' ? data.page : state.page;
+            state.pageSize = typeof data.pageSize === 'number' ? data.pageSize : state.pageSize;
+            state.totalPages = typeof data.totalPages === 'number' ? data.totalPages : 1;
           }
         } catch (err) {
           state.itemsError = err.message || 'Erro desconhecido';
@@ -2288,13 +2818,34 @@
 
       async function loadHistorico() {
         try {
-          const url = isStaticMode ? `./data/historico.json?t=${Date.now()}` : '/api/historico';
-          const data = await fetchJson(url);
-          state.history = Array.isArray(data.items) ? data.items : [];
-          renderHistory();
+          if (isStaticMode) {
+            if (state.allStaticHistory.length === 0) {
+              const data = await fetchJson(`./data/historico.json?t=${Date.now()}`);
+              state.allStaticHistory = Array.isArray(data.items) ? data.items : [];
+            }
+            state.history = state.uf
+              ? state.allStaticHistory.filter(h => String(h.uf || '').toUpperCase() === state.uf)
+              : state.allStaticHistory;
+            renderHistory();
+            if (state.status) renderStatus();
+          } else {
+            const url = state.uf
+              ? `/api/historico?uf=${encodeURIComponent(state.uf)}`
+              : '/api/historico';
+            const data = await fetchJson(url);
+            state.history = Array.isArray(data.items) ? data.items : [];
+            renderHistory();
+          }
         } catch (err) {
           showToast(`Falha ao carregar histórico: ${err.message}`, 'error');
         }
+      }
+
+      async function handleUfChange(nextUf) {
+        state.uf = (nextUf || '').trim().toUpperCase();
+        state.page = 1;
+        syncUrlState();
+        await Promise.all([loadStatus(), loadContratacoes(), loadHistorico()]);
       }
 
       async function triggerScan() {
@@ -2311,12 +2862,38 @@
 
         el.scanBtn.disabled = true;
         try {
-          const res = await fetchJson('/api/scan', { method: 'POST' });
-          showToast(res.message || 'Solicitação processada.', res.started ? 'success' : 'info');
+          const payload = state.uf ? { ufs: [state.uf] } : {};
+          const res = await fetchJson('/api/scan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.started || res.queued) {
+            state.wasScanning = true;
+            if (res.started) {
+              state.lastScanNovas = 0;
+              state.lastObservedUfCount = state.uf
+                ? Number((state.countsByUf && state.countsByUf[state.uf]) ?? 0)
+                : Number((state.status && state.status.summaryStats && state.status.summaryStats.totalOportunidades) ?? 0);
+            }
+          }
+          showToast(res.message || 'Solicitação processada.', res.started || res.queued ? 'success' : 'info');
           await loadStatus();
+          renderOpportunities();
         } catch (err) {
           showToast(`Não foi possível iniciar a varredura: ${err.message}`, 'error');
           el.scanBtn.disabled = false;
+        }
+      }
+
+      async function cancelScan() {
+        if (isStaticMode) return;
+        try {
+          const res = await fetchJson('/api/scan/cancel', { method: 'POST' });
+          showToast(res.message || 'Varredura cancelada.', 'info');
+          await Promise.all([loadStatus(), loadContratacoes(true), loadHistorico()]);
+        } catch (err) {
+          showToast(`Falha ao cancelar varredura: ${err.message}`, 'error');
         }
       }
 
@@ -2340,6 +2917,15 @@
       function bindEvents() {
         el.themeBtn.addEventListener('click', toggleTheme);
         el.scanBtn.addEventListener('click', triggerScan);
+        if (el.cancelScanBtn) {
+          el.cancelScanBtn.addEventListener('click', cancelScan);
+        }
+
+        if (el.ufSelect) {
+          el.ufSelect.addEventListener('change', (e) => {
+            handleUfChange(e.target.value);
+          });
+        }
 
         el.refreshBtn.addEventListener('click', async () => {
           await Promise.all([loadStatus(), loadContratacoes(true), loadHistorico()]);
@@ -2352,6 +2938,7 @@
           el.clearSearchBtn.classList.toggle('visible', Boolean(val));
           clearTimeout(state.debounceTimer);
           state.debounceTimer = setTimeout(() => {
+            state.page = 1;
             syncUrlState();
             loadContratacoes();
           }, 280);
@@ -2359,6 +2946,7 @@
 
         el.clearSearchBtn.addEventListener('click', () => {
           state.query = '';
+          state.page = 1;
           el.searchInput.value = '';
           el.clearSearchBtn.classList.remove('visible');
           clearTimeout(state.debounceTimer);
@@ -2372,6 +2960,7 @@
             const val = btn.getAttribute('data-modalidade') || '';
             if (state.modalidade === val) return;
             state.modalidade = val;
+            state.page = 1;
             updateModalidadeButtons(val);
             syncUrlState();
             loadContratacoes();
@@ -2380,14 +2969,16 @@
 
         el.porteSelect.addEventListener('change', (e) => {
           state.porte = e.target.value;
+          state.page = 1;
           syncUrlState();
           loadContratacoes();
         });
 
         el.sortSelect.addEventListener('change', (e) => {
           state.sort = e.target.value;
+          state.page = 1;
           syncUrlState();
-          renderOpportunities();
+          loadContratacoes();
         });
       }
 

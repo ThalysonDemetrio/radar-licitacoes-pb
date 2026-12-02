@@ -89,47 +89,63 @@ export class PncpClient {
   }
 
   /** Busca uma única página. Erros transitórios são repetidos conforme HTTP_MAX_RETRIES. */
-  async fetchPage(query: PncpProposalQuery, pagina: number): Promise<PncpPaginatedResponse> {
+  async fetchPage(
+    query: PncpProposalQuery,
+    pagina: number,
+    signal?: AbortSignal,
+  ): Promise<PncpPaginatedResponse> {
+    const params: Record<string, string | number> = {
+      dataFinal: query.dataFinal,
+      codigoModalidadeContratacao: query.codigoModalidadeContratacao,
+      pagina,
+      tamanhoPagina: config.PNCP_PAGE_SIZE,
+    };
+    const uf = query.uf?.trim().toUpperCase();
+    if (uf) {
+      params.uf = uf;
+    }
+
     const response = await withRetry(
-      () =>
-        this.http.get<PncpPaginatedResponse>(PROPOSTA_PATH, {
-          params: {
-            dataFinal: query.dataFinal,
-            uf: query.uf,
-            codigoModalidadeContratacao: query.codigoModalidadeContratacao,
-            pagina,
-            tamanhoPagina: config.PNCP_PAGE_SIZE,
-          },
-        }),
+      () => {
+        if (signal?.aborted) {
+          throw new Error('Varredura cancelada');
+        }
+        return this.http.get<PncpPaginatedResponse>(PROPOSTA_PATH, { params, signal });
+      },
       {
         retries: config.HTTP_MAX_RETRIES,
-        label: `pncp:proposta modalidade=${query.codigoModalidadeContratacao} pagina=${pagina}`,
+        label: `pncp:proposta uf=${uf || 'ALL'} modalidade=${query.codigoModalidadeContratacao} pagina=${pagina}`,
       },
     );
     return response.data;
   }
 
   /**
-   * Percorre todas as páginas de uma modalidade, cedendo um item por vez.
+   * Percorre todas as páginas de uma modalidade (ou até maxPages), cedendo um item por vez.
    * Aplica o delay configurado entre as requisições paginadas.
    */
   async *iterate(
     query: PncpProposalQuery,
     onPage?: (pagina: number, totalPaginas: number) => void,
+    maxPages?: number,
+    signal?: AbortSignal,
   ): AsyncGenerator<PncpContratacao, void, void> {
     let pagina = 1;
     let totalPaginas = 1;
 
     do {
+      if (signal?.aborted) break;
       if (pagina > 1) {
         await sleep(config.PNCP_REQUEST_DELAY_MS);
       }
+      if (signal?.aborted) break;
 
-      const page = await this.fetchPage(query, pagina);
+      const page = await this.fetchPage(query, pagina, signal);
       totalPaginas = Math.max(page.totalPaginas ?? 1, 1);
       onPage?.(pagina, totalPaginas);
 
       logger.debug('Página do PNCP recebida', {
+        uf: query.uf || 'ALL',
         modalidade: query.codigoModalidadeContratacao,
         pagina,
         totalPaginas,
@@ -137,11 +153,12 @@ export class PncpClient {
       });
 
       for (const item of page.data ?? []) {
+        if (signal?.aborted) break;
         yield item;
       }
 
       pagina += 1;
-    } while (pagina <= totalPaginas);
+    } while (!signal?.aborted && pagina <= totalPaginas && (!maxPages || pagina <= maxPages));
   }
 
   /**

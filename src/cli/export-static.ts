@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config/env';
 import { EXCLUDE_KEYWORDS, INCLUDE_KEYWORDS } from '../config/keywords';
+import { BRAZILIAN_UFS } from '../config/ufs';
 import { ContratacaoRepository } from '../repositories/contratacao.repository';
 import { TelegramService } from '../services/telegram.service';
 import { logger } from '../utils/logger';
@@ -26,9 +27,14 @@ async function main(): Promise<void> {
   const repository = new ContratacaoRepository();
 
   try {
+    const pruned = repository.pruneStaleData();
+    if (pruned.contratacoesExpiradas > 0 || pruned.contratacoesAntigas > 0 || pruned.historicoRemovido > 0) {
+      logger.info('Limpeza automática aplicada antes da exportação estática', pruned);
+    }
+
     const telegram = new TelegramService();
     const summaryStats = repository.getSummaryStats();
-    const items = repository.listContratacoes({ limit: 2000 });
+    const items = repository.listContratacoes({ limit: 5000 });
     const history = repository.listScanHistory(25);
 
     const githubRepository = process.env.GITHUB_REPOSITORY?.trim();
@@ -78,6 +84,29 @@ async function main(): Promise<void> {
       'utf-8',
     );
 
+    const ufsDir = path.join(dataDir, 'ufs');
+    fs.rmSync(ufsDir, { recursive: true, force: true });
+    fs.mkdirSync(ufsDir, { recursive: true });
+
+    const itemsByUf = new Map<string, typeof items>();
+    for (const item of items) {
+      const uf = (item.uf || '').trim().toUpperCase();
+      if (!uf) continue;
+      const list = itemsByUf.get(uf) ?? [];
+      list.push(item);
+      itemsByUf.set(uf, list);
+    }
+
+    const partitionedUfs = [...itemsByUf.keys()].sort();
+    for (const uf of partitionedUfs) {
+      const ufItems = itemsByUf.get(uf) ?? [];
+      fs.writeFileSync(
+        path.join(ufsDir, `${uf}.json`),
+        JSON.stringify({ uf, items: ufItems, total: ufItems.length }, null, 2),
+        'utf-8',
+      );
+    }
+
     fs.writeFileSync(
       path.join(dataDir, 'status.json'),
       JSON.stringify(
@@ -89,6 +118,20 @@ async function main(): Promise<void> {
           authorLinkedInUrl,
           telegramConfigured: telegram.isConfigured(),
           uf: config.PNCP_UF,
+          ufs: config.PNCP_UFS,
+          availableUfs: BRAZILIAN_UFS,
+          countsByUf: summaryStats.countsByUf,
+          partitionedUfs,
+          retention: {
+            expiredDays: config.RETENTION_EXPIRED_DAYS,
+            maxAgeDays: config.RETENTION_MAX_AGE_DAYS,
+            historyDays: config.RETENTION_HISTORY_DAYS,
+            historyMaxRows: config.RETENTION_HISTORY_MAX_ROWS,
+          },
+          scanLimits: {
+            maxPagesPerModality: config.SCAN_MAX_PAGES_PER_MODALITY,
+            maxPdfAnalysesPerRun: config.SCAN_MAX_PDF_ANALYSES_PER_RUN,
+          },
           modalidades: config.PNCP_MODALIDADES,
           cronSchedules: config.CRON_SCHEDULES,
           isScanning: false,

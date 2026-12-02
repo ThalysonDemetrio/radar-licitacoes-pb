@@ -1,3 +1,4 @@
+import { getUfName } from '../config/ufs';
 import type { PncpContratacao } from '../types/pncp.types';
 import { escapeHtml, truncate } from '../utils/text';
 import { buildPncpLink, formatBRL, formatDateTime, modalidadeLabel } from '../utils/format';
@@ -15,8 +16,9 @@ export function buildAlertMessage(
 ): string {
   const orgao = contratacao.orgaoEntidade?.razaoSocial ?? 'Não informado';
   const municipio = contratacao.unidadeOrgao?.municipioNome ?? 'Não informado';
-  const uf = contratacao.unidadeOrgao?.ufSigla ?? '';
+  const uf = (contratacao.unidadeOrgao?.ufSigla ?? '').trim().toUpperCase();
   const localidade = uf ? `${municipio}/${uf}` : municipio;
+  const tituloEstado = uf ? `${escapeHtml(getUfName(uf))} (${escapeHtml(uf)})` : '';
 
   const objeto = truncate(contratacao.objetoCompra.trim(), MAX_OBJETO_LENGTH);
 
@@ -27,7 +29,9 @@ export function buildAlertMessage(
   );
 
   const linhas: string[] = [
-    '🔔 <b>Nova oportunidade de TI — Paraíba</b>',
+    tituloEstado
+      ? `🔔 <b>Nova oportunidade de TI — ${tituloEstado}</b>`
+      : '🔔 <b>Nova oportunidade de TI</b>',
     '',
     `<b>Modalidade:</b> ${escapeHtml(modalidadeLabel(modalidadeCodigo, contratacao.modalidadeNome))}`,
     `<b>Órgão:</b> ${escapeHtml(orgao)}`,

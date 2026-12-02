@@ -49,7 +49,7 @@ export interface PncpPaginatedResponse {
 }
 
 export interface PncpProposalQuery {
-  uf: string;
+  uf?: string;
   dataFinal: string; // YYYYMMDD
   codigoModalidadeContratacao: number;
 }
