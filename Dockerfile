@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Stage 1: build ----------
-FROM node:22-bookworm-slim AS builder
+FROM node:24.23.0-bookworm-slim AS builder
 WORKDIR /app
 
 # Ferramentas de compilação para módulos nativos (better-sqlite3), caso não haja binário pré-compilado
@@ -18,7 +18,7 @@ RUN npm run build \
  && npm prune --omit=dev
 
 # ---------- Stage 2: runtime ----------
-FROM node:22-bookworm-slim AS runtime
+FROM node:24.23.0-bookworm-slim AS runtime
 ENV NODE_ENV=production \
     TZ=America/Recife
 WORKDIR /app
