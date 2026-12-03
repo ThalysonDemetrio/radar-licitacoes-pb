@@ -162,6 +162,7 @@ export async function startWebServer(
   const actionsUrl = `${repoUrl}/actions/workflows/radar.yml`;
   const authorLinkedInUrl = config.AUTHOR_LINKEDIN_URL.trim() || null;
 
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- handler async com try/catch interno; reestruturar mudaria o tratamento de erros do servidor
   const server = http.createServer(async (req, res) => {
     const method = req.method ?? 'GET';
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);

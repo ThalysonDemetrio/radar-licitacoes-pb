@@ -81,6 +81,18 @@ npm start
 npm run scan:now:prod
 ```
 
+## Testes e qualidade
+
+Os mesmos comandos rodam no CI (`.github/workflows/ci.yml`) em todo pull request e em push na `main`:
+
+```bash
+npm run typecheck        # tipos de src/ e de tests/
+npm run lint             # ESLint com regras type-checked
+npm test                 # testes unitários (Vitest)
+```
+
+O Vitest e o ESLint exigem Node.js 22.13 ou superior. Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
+
 ### Opção C: Hospedagem Gratuita (GitHub Actions + GitHub Pages)
 
 Não exige servidor nem cartão de crédito. O workflow em `.github/workflows/radar.yml` executa automaticamente às **08:30** e **14:30** (horário de Recife), salva o banco SQLite na branch `radar-state` e publica o painel web estático no GitHub Pages:

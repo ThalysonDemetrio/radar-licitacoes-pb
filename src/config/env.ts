@@ -79,7 +79,7 @@ const schema = z
     return {
       ...data,
       PNCP_UFS: pncpUfs,
-      PNCP_UF: pncpUfs[0] as UfSigla,
+      PNCP_UF: pncpUfs[0],
     };
   });
 

@@ -480,7 +480,7 @@ export class EditalAnalyzerService {
     let aceitaMe: AceitacaoPorte = 'indefinido';
     let aceitaEpp: AceitacaoPorte = 'indefinido';
     let fonte: RequisitoFonte = 'pncp';
-    let observacao = '';
+    let observacao: string;
     let porteTrecho: string | null = null;
 
     if (matchExclusivaMei.matched) {

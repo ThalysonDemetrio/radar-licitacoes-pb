@@ -71,6 +71,7 @@ Contam as linhas adicionadas + removidas, **excluindo** lockfiles, migrations e 
 
 - Uma preocupação por PR. Mover código e mudar comportamento nunca no mesmo PR: primeiro o PR que move (com os testes de caracterização), depois o que altera.
 - Linhas **movidas sem alteração** não contam no orçamento quando o PR é só de movimentação (renomear, mover de pasta, dividir arquivo). O revisor confere com `git diff -M -C --color-moved=zebra`: tudo o que não aparece como movido conta normalmente, inclusive ajustes de import. A descrição do PR declara "PR de movimentação" e informa as linhas não movidas.
+- Arquivos renomeados ou movidos com 100% de similaridade também não contam no limite de arquivos em PR de movimentação. O revisor confere com `git diff -M --stat`.
 - Se o trabalho estoura o orçamento, o `analista` divide em PRs empilhados e diz a ordem no plano.
 - Exceção aceita: o PR de migração do `dashboard.html` para React pode passar do limite LOW se for só portabilidade visual sem regra nova. Isso deve ser dito na descrição do PR.
 

@@ -18,7 +18,7 @@ import {
  * Exporta o painel web como site estático (HTML + JSON) para publicação no GitHub Pages.
  * Uso: npm run export:site  (em produção: npm run export:site:prod)
  */
-async function main(): Promise<void> {
+function main(): void {
   const outDir = process.env.STATIC_OUT_DIR
     ? path.resolve(process.env.STATIC_OUT_DIR)
     : path.resolve(process.cwd(), 'site');
@@ -170,7 +170,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error: unknown) => {
+try {
+  main();
+} catch (error: unknown) {
   logger.error('Falha ao exportar painel estático', { reason: describeError(error) });
   process.exitCode = 1;
-});
+}
