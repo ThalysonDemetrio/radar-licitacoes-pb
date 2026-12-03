@@ -19,7 +19,7 @@
     "enrich:editais:prod": "node dist/cli/enrich-editais.js"
   },
   "engines": {
-    "node": "24.x"
+    "node": ">=26"
   },
   "dependencies": {
     "axios": "^1.7.7",
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@types/node-cron": "^3.0.11",
     "eslint": "10.16.0",
     "tsx": "^4.19.1",

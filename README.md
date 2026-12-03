@@ -12,7 +12,7 @@ Serviço que consulta diariamente a API pública de consulta do **PNCP** (Portal
 
 ## Pré-requisitos
 
-- Node.js 24 LTS (para desenvolvimento local), ou Docker com Compose (para produção).
+- Node.js 26 LTS (para desenvolvimento local; a versão exata do CI e do Docker está em `.nvmrc`), ou Docker com Compose (para produção).
 - Uma conta no Telegram.
 
 ## 1. Criar o bot no @BotFather

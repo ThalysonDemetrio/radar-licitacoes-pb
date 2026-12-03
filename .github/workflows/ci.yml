@@ -19,10 +19,10 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v7
 
-      - name: Configurar Node.js 24
+      - name: Configurar Node.js (.nvmrc)
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Instalar dependências
@@ -55,5 +55,9 @@ jobs:
       - name: Build da imagem (sem push)
         run: docker build -t licita:ci .
 
-      - name: Runtime da imagem carrega node:sqlite
-        run: docker run --rm licita:ci node -e "require('node:sqlite'); console.log(process.version)"
+      - name: Versão do Node da imagem bate com .nvmrc
+        run: test "$(docker run --rm licita:ci node --version)" = "v$(cat .nvmrc)"
+
+      # Carrega os módulos compilados do app (inclui node:sqlite e as dependências de produção após o prune).
+      - name: Runtime da imagem carrega o app
+        run: docker run --rm licita:ci node -e "require('./dist/web/server.js'); require('./dist/repositories/contratacao.repository.js')"
