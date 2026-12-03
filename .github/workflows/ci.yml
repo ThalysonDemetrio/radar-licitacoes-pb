@@ -45,3 +45,15 @@ jobs:
           DATABASE_PATH: ${{ runner.temp }}/radar.db
           STATIC_OUT_DIR: ${{ runner.temp }}/site
         run: npm run export:site:prod
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      - name: Build da imagem (sem push)
+        run: docker build -t licita:ci .
+
+      - name: Runtime da imagem carrega node:sqlite
+        run: docker run --rm licita:ci node -e "require('node:sqlite'); console.log(process.version)"
