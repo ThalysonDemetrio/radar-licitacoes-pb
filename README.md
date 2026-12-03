@@ -90,6 +90,18 @@ Não exige servidor nem cartão de crédito. O workflow em `.github/workflows/ra
 3. Para publicar o painel web, vá em **Settings → Pages**, em **Build and deployment → Source** selecione **GitHub Actions**.
 4. Vá na aba **Actions**, selecione **Radar Licitações PB** e clique em **Run workflow** para rodar a primeira varredura imediatamente.
 
+## Testes e qualidade
+
+Os mesmos comandos rodam no CI (`.github/workflows/ci.yml`) em todo pull request e em push na `main`:
+
+```bash
+npm run typecheck        # tipos de src/ e de tests/
+npm run lint             # ESLint com regras type-checked
+npm test                 # testes unitários (Vitest)
+```
+
+O Vitest e o ESLint exigem Node.js 22.13 ou superior. Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
+
 ## Agendamento
 
 `CRON_SCHEDULES` aceita uma lista de expressões cron separadas por vírgula, avaliadas no fuso `TZ`. O padrão `30 8 * * *,30 14 * * *` executa às 08:30 e às 14:30 (horário de Recife).

@@ -131,7 +131,7 @@ export class PncpClient {
     signal?: AbortSignal,
   ): AsyncGenerator<PncpContratacao, void, void> {
     let pagina = 1;
-    let totalPaginas = 1;
+    let totalPaginas: number;
 
     do {
       if (signal?.aborted) break;

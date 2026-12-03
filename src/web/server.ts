@@ -162,7 +162,7 @@ export async function startWebServer(
   const actionsUrl = `${repoUrl}/actions/workflows/radar.yml`;
   const authorLinkedInUrl = config.AUTHOR_LINKEDIN_URL.trim() || null;
 
-  const server = http.createServer(async (req, res) => {
+  const handleRequest = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
     const method = req.method ?? 'GET';
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
     const originAllowed = applySecurityAndCorsHeaders(req, res, allowedOrigins);
@@ -398,6 +398,21 @@ export async function startWebServer(
       });
       sendJson(res, 500, { error: 'Erro interno do servidor' });
     }
+  };
+
+  // Erros fora do try do handler (ex.: URL malformada em new URL) não podem virar rejeição sem tratamento.
+  const server = http.createServer((req, res) => {
+    handleRequest(req, res).catch((error: unknown) => {
+      logger.error('Erro ao processar requisição HTTP', {
+        path: req.url,
+        reason: describeError(error),
+      });
+      if (res.headersSent) {
+        res.destroy();
+        return;
+      }
+      sendJson(res, 500, { error: 'Erro interno do servidor' });
+    });
   });
 
   await new Promise<void>((resolve, reject) => {
