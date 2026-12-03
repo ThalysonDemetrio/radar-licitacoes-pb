@@ -81,6 +81,15 @@ npm start
 npm run scan:now:prod
 ```
 
+### Opção C: Hospedagem Gratuita (GitHub Actions + GitHub Pages)
+
+Não exige servidor nem cartão de crédito. O workflow em `.github/workflows/radar.yml` executa automaticamente às **08:30** e **14:30** (horário de Recife), salva o banco SQLite na branch `radar-state` e publica o painel web estático no GitHub Pages:
+
+1. Crie um repositório no GitHub e envie o conteúdo da pasta `radar-licitacoes-pb` (incluindo a pasta oculta `.github/`).
+2. *(Opcional)* Para receber alertas no Telegram, vá em **Settings → Secrets and variables → Actions → New repository secret** e cadastre `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
+3. Para publicar o painel web, vá em **Settings → Pages**, em **Build and deployment → Source** selecione **GitHub Actions**.
+4. Vá na aba **Actions**, selecione **Radar Licitações PB** e clique em **Run workflow** para rodar a primeira varredura imediatamente.
+
 ## Testes e qualidade
 
 Os mesmos comandos rodam no CI (`.github/workflows/ci.yml`) em todo pull request e em push na `main`:
@@ -92,15 +101,6 @@ npm test                 # testes unitários (Vitest)
 ```
 
 O Vitest e o ESLint exigem Node.js 22.13 ou superior. Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
-
-### Opção C: Hospedagem Gratuita (GitHub Actions + GitHub Pages)
-
-Não exige servidor nem cartão de crédito. O workflow em `.github/workflows/radar.yml` executa automaticamente às **08:30** e **14:30** (horário de Recife), salva o banco SQLite na branch `radar-state` e publica o painel web estático no GitHub Pages:
-
-1. Crie um repositório no GitHub e envie o conteúdo da pasta `radar-licitacoes-pb` (incluindo a pasta oculta `.github/`).
-2. *(Opcional)* Para receber alertas no Telegram, vá em **Settings → Secrets and variables → Actions → New repository secret** e cadastre `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID`.
-3. Para publicar o painel web, vá em **Settings → Pages**, em **Build and deployment → Source** selecione **GitHub Actions**.
-4. Vá na aba **Actions**, selecione **Radar Licitações PB** e clique em **Run workflow** para rodar a primeira varredura imediatamente.
 
 ## Agendamento
 
