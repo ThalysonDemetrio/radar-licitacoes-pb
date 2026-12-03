@@ -154,7 +154,7 @@ Licitações do PNCP são **dados públicos compartilhados**, enquanto radares, 
    - Isolamento reforçado na aplicação (`workspaceId` sempre extraído da sessão autenticada) e com **Row Level Security (RLS)** no PostgreSQL.
 
 ### Stack Definida para VPS Própria
-- **Backend API**: Node.js 24 LTS + TypeScript + **Fastify** + Zod (substituindo `node:http` manual).
+- **Backend API**: Node.js 26 LTS + TypeScript + **Fastify** + Zod (substituindo `node:http` manual).
 - **Worker**: Processo Node.js separado rodando coleta PNCP, análise de PDFs, matching de radares e disparo de alertas.
 - **Banco de Dados & Auth**: **PostgreSQL** (`unaccent`, `pg_trgm`, FTS `portuguese`) + **Drizzle ORM** + **Better Auth** rodando na própria VPS (zero vendor lock-in).
 - **Frontend**: **React + Vite + TypeScript + Tailwind** (migrando do `dashboard.html` de ~3.000 linhas antes de adicionar multi-tenancy). **Landing page separada** em HTML estático/site à parte para SEO sem complexidade de SSR.

@@ -19,10 +19,10 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v7
 
-      - name: Configurar Node.js 22
+      - name: Configurar Node.js (.nvmrc)
         uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Instalar dependências
@@ -45,3 +45,19 @@ jobs:
           DATABASE_PATH: ${{ runner.temp }}/radar.db
           STATIC_OUT_DIR: ${{ runner.temp }}/site
         run: npm run export:site:prod
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      - name: Build da imagem (sem push)
+        run: docker build -t licita:ci .
+
+      - name: Versão do Node da imagem bate com .nvmrc
+        run: test "$(docker run --rm licita:ci node --version)" = "v$(cat .nvmrc)"
+
+      # Carrega os módulos compilados do app (inclui node:sqlite e as dependências de produção após o prune).
+      - name: Runtime da imagem carrega o app
+        run: docker run --rm licita:ci node -e "require('./dist/web/server.js'); require('./dist/repositories/contratacao.repository.js')"

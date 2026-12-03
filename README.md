@@ -12,7 +12,7 @@ Serviço que consulta diariamente a API pública de consulta do **PNCP** (Portal
 
 ## Pré-requisitos
 
-- Node.js 20 ou superior (para desenvolvimento local), ou Docker com Compose (para produção).
+- Node.js 26 LTS (para desenvolvimento local; a versão exata do CI e do Docker está em `.nvmrc`), ou Docker com Compose (para produção).
 - Uma conta no Telegram.
 
 ## 1. Criar o bot no @BotFather
@@ -100,7 +100,7 @@ npm run lint             # ESLint com regras type-checked
 npm test                 # testes unitários (Vitest)
 ```
 
-O Vitest e o ESLint exigem Node.js 22.13 ou superior. Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
+Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
 
 ## Agendamento
 
