@@ -112,7 +112,7 @@ npm run db:migrate       # aplica as migrations (lê DATABASE_URL do ambiente ou
 npm run test:db          # testes de integração; cada arquivo usa um banco temporário
 ```
 
-O `DATABASE_URL` do `.env.example` já aponta para o Postgres do compose, que usa a senha de desenvolvimento `licita_dev`. Para outra senha, exporte `POSTGRES_PASSWORD` antes de subir o compose e ajuste o `DATABASE_URL`. O `npm test` não precisa de Postgres; o `npm run test:db` falha com uma mensagem explícita se o `DATABASE_URL` não estiver definido. No CI, o job `db` roda as migrations e o `test:db` contra um Postgres de serviço.
+O `DATABASE_URL` do `.env.example` já aponta para o Postgres do compose, que usa a senha de desenvolvimento `licita_dev`. Para outra senha, exporte `POSTGRES_PASSWORD` antes de subir o compose pela primeira vez e ajuste o `DATABASE_URL`. O Postgres só lê essa senha ao criar o volume: depois disso, troque com `ALTER USER` ou recrie o volume com `docker compose -f deploy/docker-compose.yml down -v`, o que apaga os dados. O `npm test` não precisa de Postgres; o `npm run test:db` falha com uma mensagem explícita se o `DATABASE_URL` não estiver definido. No CI, o job `db` roda as migrations e o `test:db` contra um Postgres de serviço.
 
 ## Agendamento
 

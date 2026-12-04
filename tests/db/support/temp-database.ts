@@ -17,7 +17,12 @@ export async function createTempDatabase(): Promise<TempDatabase> {
 
   const name = `licita_test_${randomUUID().replaceAll('-', '')}`;
   const admin = postgres(adminUrl, { max: 1, onnotice: () => undefined });
-  await admin.unsafe(`CREATE DATABASE ${name}`);
+  try {
+    await admin.unsafe(`CREATE DATABASE ${name}`);
+  } catch (err) {
+    await admin.end();
+    throw err;
+  }
 
   const url = new URL(adminUrl);
   url.pathname = `/${name}`;
