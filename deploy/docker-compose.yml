@@ -1,0 +1,22 @@
+# Postgres de desenvolvimento do SaaS. Não é o compose de produção.
+services:
+  postgres:
+    image: postgres:19.0-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: licita
+      POSTGRES_DB: licita
+      # Default só para desenvolvimento local. Em qualquer outro ambiente, defina POSTGRES_PASSWORD.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-licita_dev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U licita -d licita"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:

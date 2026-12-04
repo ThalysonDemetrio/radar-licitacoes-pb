@@ -95,12 +95,24 @@ Não exige servidor nem cartão de crédito. O workflow em `.github/workflows/ra
 Os mesmos comandos rodam no CI (`.github/workflows/ci.yml`) em todo pull request e em push na `main`:
 
 ```bash
-npm run typecheck        # tipos de src/ e de tests/
+npm run typecheck        # tipos de src/, tests/ e packages/db
 npm run lint             # ESLint com regras type-checked
 npm test                 # testes unitários (Vitest)
 ```
 
 Os testes ficam em `tests/` e rodam com `TZ=America/Recife` e `LOG_LEVEL=error` fixos, independentemente do `.env` local.
+
+## Banco de dados (dev)
+
+O SaaS vai usar PostgreSQL (ver `PLANO_TRANSICAO_SAAS.md`). As migrations ficam no pacote `packages/db` (`@licita/db`, Drizzle ORM), em `packages/db/migrations`. O app atual continua no SQLite. Requer Docker para o Postgres local.
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --wait   # Postgres em 127.0.0.1:5432
+npm run db:migrate       # aplica as migrations (lê DATABASE_URL do ambiente ou do .env)
+npm run test:db          # testes de integração; cada arquivo usa um banco temporário
+```
+
+O `DATABASE_URL` do `.env.example` já aponta para o Postgres do compose, que usa a senha de desenvolvimento `licita_dev`. Para outra senha, exporte `POSTGRES_PASSWORD` antes de subir o compose pela primeira vez e ajuste o `DATABASE_URL`. O Postgres só lê essa senha ao criar o volume: depois disso, troque com `ALTER USER` ou recrie o volume com `docker compose -f deploy/docker-compose.yml down -v`, o que apaga os dados. O `npm test` não precisa de Postgres; o `npm run test:db` falha com uma mensagem explícita se o `DATABASE_URL` não estiver definido. No CI, o job `db` roda as migrations e o `test:db` contra um Postgres de serviço.
 
 ## Agendamento
 
