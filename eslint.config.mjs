@@ -10,7 +10,7 @@ export default defineConfig(
     languageOptions: {
       parserOptions: {
         projectService: {
-          allowDefaultProject: ['eslint.config.mjs', 'vitest.config.mts'],
+          allowDefaultProject: ['eslint.config.mjs', 'vitest.config.mts', 'vitest.db.config.mts'],
         },
         tsconfigRootDir: import.meta.dirname,
       },

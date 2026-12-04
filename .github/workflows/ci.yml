@@ -46,6 +46,44 @@ jobs:
           STATIC_OUT_DIR: ${{ runner.temp }}/site
         run: npm run export:site:prod
 
+  db:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Mesma tag do deploy/docker-compose.yml.
+        image: postgres:19.0-alpine
+        env:
+          POSTGRES_USER: licita
+          POSTGRES_PASSWORD: licita_ci
+          POSTGRES_DB: licita
+        ports:
+          - '5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U licita -d licita"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://licita:licita_ci@localhost:5432/licita
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v7
+
+      - name: Configurar Node.js (.nvmrc)
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Migrations num banco vazio
+        run: npm run db:migrate
+
+      - name: Testes de banco
+        run: npm run test:db
+
   docker:
     runs-on: ubuntu-latest
     steps:
