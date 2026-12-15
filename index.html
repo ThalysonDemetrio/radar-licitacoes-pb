@@ -58,11 +58,37 @@
     const day = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
     const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
     const pageSize = 24;
+    const stateSet = new Set(states);
     let catalog = [];
     let matches = [];
     let shown = 0;
+    let loaded = false;
+    let dirty = false;
 
     for (const code of states.sort()) uf.add(new Option(code, code));
+
+    function restoreFromUrl() {
+      const params = new URL(window.location.href).searchParams;
+      query.value = params.get('q') ?? '';
+      const rawUf = (params.get('uf') ?? '').trim().toUpperCase();
+      uf.value = stateSet.has(rawUf) ? rawUf : '';
+    }
+
+    function syncUrl() {
+      const url = new URL(window.location.href);
+      const cleanQuery = query.value.trim();
+      if (cleanQuery) url.searchParams.set('q', cleanQuery);
+      else url.searchParams.delete('q');
+      if (uf.value && stateSet.has(uf.value)) url.searchParams.set('uf', uf.value);
+      else url.searchParams.delete('uf');
+      try {
+        history.replaceState(null, '', url.href);
+      } catch {
+        // Ignora ambientes com origem opaca onde replaceState não é permitido.
+      }
+    }
+
+    restoreFromUrl();
 
     function normalize(value) {
       return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -123,8 +149,10 @@
       showPage();
     }
 
-    form.addEventListener('submit', event => { event.preventDefault(); search(); });
-    uf.addEventListener('change', search);
+    query.addEventListener('input', () => { dirty = true; });
+    form.addEventListener('submit', event => { event.preventDefault(); dirty = true; syncUrl(); if (loaded) search(); });
+    uf.addEventListener('change', () => { dirty = true; syncUrl(); if (loaded) search(); });
+    window.addEventListener('popstate', () => { restoreFromUrl(); if (loaded) search(); });
     more.addEventListener('click', showPage);
 
     fetch('./data/catalogo.json')
@@ -137,7 +165,10 @@
           item,
           searchable: normalize([item.id, item.objeto, item.orgao, item.municipio, item.modalidade].filter(Boolean).join(' '))
         }));
+        if (!dirty) restoreFromUrl();
+        loaded = true;
         document.getElementById('submit').disabled = false;
+        syncUrl();
         search();
       })
       .catch(() => { status.textContent = 'Não foi possível carregar as oportunidades. Atualize a página para tentar novamente.'; });
