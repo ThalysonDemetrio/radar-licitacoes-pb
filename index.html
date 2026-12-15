@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar — Licitações públicas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f7f4ec; color: #241c17; font: 16px/1.5 system-ui, sans-serif; }
+    main, header { max-width: 960px; margin: auto; padding: 24px; }
+    header { padding-top: 42px; }
+    header p { margin: 0; color: #554337; }
+    h1, h2 { font: 700 2.4rem/1.15 Georgia, serif; margin: .3em 0; }
+    header, article { border-bottom: 1px solid #d6c9b9; }
+    form { display: grid; grid-template-columns: 1fr minmax(130px, 180px) auto; gap: 12px; align-items: end; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    input, select, button { font: inherit; padding: 10px 12px; border: 1px solid #806c5d; border-radius: 5px; }
+    input, select { background: #fffefa; color: inherit; min-width: 0; }
+    button { background: #812e22; color: white; cursor: pointer; font-weight: 650; }
+    button:disabled { opacity: .65; cursor: wait; }
+    article { padding: 18px 0; }
+    article h2 { font-size: 1.4rem; }
+    article p { margin: .35em 0; }
+    .meta, #status { color: #554337; font-size: .94rem; }
+    a { color: #74291f; font-weight: 650; }
+    #more { margin: 20px 0; }
+    @media (max-width: 560px) { form { grid-template-columns: 1fr; } h1 { font-size: 2rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>Radar · Catálogo do PNCP</p>
+    <h1>Licitações públicas no Brasil</h1>
+    <p>Busque oportunidades de qualquer segmento por edital, órgão ou município.</p>
+  </header>
+  <main>
+    <form id="search">
+      <label>O que você procura?
+        <input type="search" id="query" placeholder="Ex.: obra, alimentos ou equipamentos">
+      </label>
+      <label>Estado
+        <select id="uf"><option value="">Todos os estados</option></select>
+      </label>
+      <button id="submit" type="submit" disabled>Pesquisar</button>
+    </form>
+    <p id="status" role="status">Carregando oportunidades…</p>
+    <section id="results" aria-label="Oportunidades encontradas"></section>
+    <button id="more" type="button" hidden>Ver mais oportunidades</button>
+  </main>
+  <script>
+    const states = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+    const form = document.getElementById('search');
+    const query = document.getElementById('query');
+    const uf = document.getElementById('uf');
+    const status = document.getElementById('status');
+    const results = document.getElementById('results');
+    const more = document.getElementById('more');
+    const day = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const pageSize = 24;
+    let catalog = [];
+    let matches = [];
+    let shown = 0;
+
+    for (const code of states.sort()) uf.add(new Option(code, code));
+
+    function normalize(value) {
+      return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    }
+
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function officialLink(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && url.hostname === 'pncp.gov.br' ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function showPage() {
+      for (const item of matches.slice(shown, shown + pageSize)) {
+        const card = document.createElement('article');
+        card.append(element('h2', item.objeto));
+        card.append(element('p', [item.orgao, item.municipio, item.uf, item.modalidade].filter(Boolean).join(' · '), 'meta'));
+        const closing = new Date(item.encerramento);
+        const terms = [];
+        if (item.encerramento && Number.isFinite(closing.getTime())) terms.push('Encerra em ' + day.format(closing));
+        if (item.valor != null && Number.isFinite(Number(item.valor))) terms.push(money.format(Number(item.valor)));
+        if (terms.length) card.append(element('p', terms.join(' · ')));
+        const link = officialLink(item.link);
+        if (link) {
+          const anchor = element('a', 'Abrir no PNCP');
+          anchor.href = link;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          card.append(anchor);
+        }
+        results.append(card);
+      }
+      shown += pageSize;
+      more.hidden = shown >= matches.length;
+    }
+
+    function search() {
+      const terms = normalize(query.value).split(/\s+/).filter(Boolean);
+      matches = catalog.filter(({ item, searchable }) =>
+        (!uf.value || item.uf === uf.value) && terms.every(term => searchable.includes(term))
+      ).map(({ item }) => item);
+      status.textContent = matches.length
+        ? matches.length.toLocaleString('pt-BR') + (matches.length === 1 ? ' oportunidade encontrada' : ' oportunidades encontradas')
+        : uf.value && !catalog.some(({ item }) => item.uf === uf.value)
+          ? 'Ainda não há dados carregados para ' + uf.value + ' nesta prévia.'
+          : 'Nenhuma oportunidade encontrada com esses filtros.';
+      results.replaceChildren();
+      shown = 0;
+      showPage();
+    }
+
+    form.addEventListener('submit', event => { event.preventDefault(); search(); });
+    uf.addEventListener('change', search);
+    more.addEventListener('click', showPage);
+
+    fetch('./data/catalogo.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Catálogo indisponível');
+        return response.json();
+      })
+      .then(({ items }) => {
+        catalog = items.map(item => ({
+          item,
+          searchable: normalize([item.id, item.objeto, item.orgao, item.municipio, item.modalidade].filter(Boolean).join(' '))
+        }));
+        document.getElementById('submit').disabled = false;
+        search();
+      })
+      .catch(() => { status.textContent = 'Não foi possível carregar as oportunidades. Atualize a página para tentar novamente.'; });
+  </script>
+</body>
+</html>
